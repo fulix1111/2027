@@ -91,8 +91,11 @@ body.calm *{transition:none!important}
 body.calm #ring{animation:none}
 @media(prefers-reduced-motion:reduce){#ring{animation:none;transition:none}}
 footer{grid-column:1/-1;text-align:center;font-size:.75rem;color:var(--soft);border-top:1px solid var(--line);margin-top:24px;padding-top:14px;line-height:1.9}footer a{color:var(--on);display:inline-block;padding:2px 8px;overflow-wrap:anywhere}footer p{margin:4px 0}
+header{flex-wrap:wrap}#mbox{flex:1 1 100%;min-width:0}#mname{text-transform:capitalize;font-weight:700;margin:0 0 6px;color:var(--ink)}
+#mbar{display:flex;align-items:flex-end;gap:2px;height:80px;border-bottom:1px solid var(--line)}#mbar i{flex:1;height:3px;background:var(--line);border-radius:3px 3px 0 0;transition:height .4s}#mbar i.on{background:var(--on)}#mbar i.sel{outline:2px solid var(--ink)}
+.wk{display:flex;align-items:center;gap:14px}.wk #week{flex:1;min-width:0}.wk #ring{margin:12px 4px 0 0}
 </style></head><body><main>
-<header><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></header>
+<header><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
 <section id="inicio" class="tab show"><p id="today" data-user></p><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
  <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
@@ -101,7 +104,7 @@ footer{grid-column:1/-1;text-align:center;font-size:.75rem;color:var(--soft);bor
  <div class="row"><button id="prev" aria-label="Día anterior">‹</button><input type="date" id="date" min="2027-01-01" max="2027-12-31" aria-label="Fecha"><button id="next" aria-label="Día siguiente">›</button></div>
  <h3 class="sub"><input id="title" type="text" placeholder="Ponle un nombre a este día" aria-label="Nombre del día" maxlength="60"></h3>
  <h3 class="sub">🎯 Objetivos de este día</h3><div class="row"><input id="goal" type="text" placeholder="Ej.: correr 10 km" aria-label="Nuevo objetivo" maxlength="100" style="flex:1;min-width:0"><button id="addgoal">Añadir objetivo</button></div><ul id="goals"></ul>
- <div id="week" aria-label="Cumplimiento de la semana"></div><p id="weektext"></p>
+ <div class="wk"><div id="week" aria-label="Cumplimiento de la semana"></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></div><p id="weektext"></p>
  <ul id="list"></ul>
  <div class="row"><input id="new" placeholder="Nuevo hábito" maxlength="60" style="flex:1;min-width:0"><button id="add">Añadir hábito</button></div>
  <h3 class="sub">¿Qué tal ha ido el día?</h3><div id="moods"></div>
@@ -167,7 +170,14 @@ function coming(){
   if(g.length)$('coming').textContent+=($('coming').textContent?'\n':'')+g.join('\n');
 }
 const bars=['L','M','X','J','V','S','D'].map(n=>{const d=document.createElement('div'),b=document.createElement('b');d.append(b,n);$('week').append(d);return b});
+const mbars=Array.from({length:31},()=>{const i=document.createElement('i');$('mbar').append(i);return i});
+function monthBars(){
+  const m=+day.slice(5,7),ks=days.filter(k=>+k.slice(5,7)===m),t=habits.length||1;
+  mbars.forEach((b,n)=>{const k=ks[n];b.hidden=!k;if(!k)return;const d=done(k);b.style.height=Math.max(3,d/t*78)+'px';b.className=(d?'on':'')+(k===day?' sel':'');b.title=(n+1)+': '+d+'/'+habits.length});
+  $('mname').textContent=MONTHS[m-1];
+}
 function extra(){
+  monthBars();
   week(day).forEach((k,n)=>{bars[n].style.height=(k?done(k)/(habits.length||1)*85:0)+'px';bars[n].parentNode.className=k===day?'sel':''});
   $('weektext').textContent=weekText(day);
   let run=0;const d=new Date();while(visits.includes(iso(d))){run++;d.setDate(d.getDate()-1)}
