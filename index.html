@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -381,10 +380,6 @@ if(!window.claude){
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>prepare(b.textContent));
   $('photomsg').textContent='Las fotos solo funcionan en la versión de Claude.';
   $('file').hidden=true;
-  $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
-}
-</script></body></html>
-
   $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
 }
 </script></body></html>
