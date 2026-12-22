@@ -362,9 +362,29 @@ function apply(key,data){
 })();
 </script><script>
 if(!window.claude){
-  bubble('Fulix IA solo funciona en la versión de Claude.');
+  bubble('Escribe tu pregunta y pulsa Preguntar. Copiaré tu consulta para que la pegues en Claude o ChatGPT.');
+  const prepare=async q=>{
+    if(!q)return;
+    const recent=days.filter(k=>k<=day&&(done(k)||moods[k]!=null||notes[k])).slice(-7);
+    const text='Eres Fulix IA, un mentor de desarrollo personal cercano y concreto. Responde en '+(prefs.lang==='en'?'inglés':'español')+', breve y con un máximo de dos pasos realistas.\nMi nombre: '+prefs.name+'\nMi propósito: '+plan+'\nMis hábitos: '+habits.map(h=>h.n).join(', ')+'\nMis últimos días:\n'+recent.map(k=>k+': '+done(k)+'/'+habits.length+' hábitos, ánimo '+(MOODS[moods[k]]?.[1]||'sin indicar')+(notes[k]?', nota: '+notes[k]:'')).join('\n')+'\nMi pregunta: '+q;
+    $('q').value='';bubble(q,true);
+    const out=bubble('');
+    try{await navigator.clipboard.writeText(text);out.textContent='Consulta copiada. Abre una de estas opciones, inicia sesión y pégala:\n'}
+    catch(e){out.textContent='Copia este texto y pégalo en una de estas opciones:\n\n'+text+'\n\n'}
+    for(const [name,url] of [['Abrir Claude','https://claude.ai/new'],['Abrir ChatGPT','https://chatgpt.com/']]){
+      const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=name;
+      a.style.cssText='display:inline-block;margin:8px 8px 0 0;padding:12px 16px;border-radius:12px;background:var(--on);color:var(--onink,#08213a);font-weight:700;text-decoration:none';out.append(a)}
+    out.scrollIntoView({block:'nearest'});
+  };
+  $('ask').disabled=false;
+  $('ask').onclick=()=>prepare($('q').value.trim());
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>prepare(b.textContent));
   $('photomsg').textContent='Las fotos solo funcionan en la versión de Claude.';
   $('file').hidden=true;
+  $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
+}
+</script></body></html>
+
   $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
 }
 </script></body></html>
