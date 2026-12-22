@@ -103,7 +103,7 @@ body.calm *{transition:none!important}
 <dialog id="hello"><h2>¡Bienvenido! ¿Cómo te llamas?</h2><input id="hname" type="text" aria-label="Tu nombre" maxlength="30"><p><button id="go">Empezar</button></p></dialog>
 <dialog id="settings"><h2>Ajustes</h2>
 <label class="opt">Tu nombre<input type="text" data-p="name" maxlength="30"></label>
-<label class="opt">Idioma<select data-p="lang"><option value="es">Español</option><option value="en">English</option></select></label>
+<label class="opt">Idioma<select data-p="lang"><option value="es">Español</option><option value="en">English</option><option value="gl">Galego</option><option value="ast">Asturianu</option><option value="ca">Català</option><option value="eu">Euskara</option></select></label>
 <label class="opt">Apariencia<select data-p="theme"><option value="night">Noche</option><option value="day">Día</option><option value="auto">Automático</option></select></label>
 <label class="opt">Color<select data-p="accent"><option value="0">Turquesa</option><option value="1">Azul</option><option value="2">Morado</option><option value="3">Verde</option><option value="4">Naranja</option></select></label>
 <label class="opt">Letra<select data-p="font"><option value="0">Moderna</option><option value="1">Clásica</option><option value="2">Sencilla</option><option value="3">Muy legible</option></select></label>
@@ -167,7 +167,7 @@ async function ask(q){
   $('ask').disabled=true;$('q').value='';bubble(q,true);const out=bubble('Pensando…');
   const recent=days.filter(k=>k<=day&&(done(k)||moods[k]!=null||notes[k])).slice(-14);
   const data={nombre:prefs.name,proposito:plan,habitos:habits.map(h=>({nombre:h.n,vecesEnUltimos14DiasRegistrados:recent.filter(k=>(marks[k]||[]).includes(h.id)).length})),diaElegido:day,objetivosDelDia:goals[day],dias:recent.map(k=>({fecha:k,titulo:titles[k],hechos:done(k),animo:MOODS[moods[k]]?.[1],nota:notes[k]}))};
-  const system='Eres Fulix IA, un mentor de desarrollo personal cálido y concreto. Responde en '+(prefs.lang==='en'?'inglés':'español')+', sin markdown, en menos de 150 palabras. Usa el nombre y los datos reales, sin inventar. Da como máximo dos pasos pequeños y realistas. No eres sanitario. Si hay señales de autolesión, suicidio o peligro, anima con cariño a llamar al 024 o al 112 (España) y a hablar con alguien de confianza. Datos: '+JSON.stringify(data);
+  const system='Eres Fulix IA, un mentor de desarrollo personal cálido y concreto. Responde en '+LANG()+', sin markdown, en menos de 150 palabras. Usa el nombre y los datos reales, sin inventar. Da como máximo dos pasos pequeños y realistas. No eres sanitario. Si hay señales de autolesión, suicidio o peligro, anima con cariño a llamar al 024 o al 112 (España) y a hablar con alguien de confianza. Datos: '+JSON.stringify(data);
   const msgs=[...history.slice(-8),{role:'user',content:q}];
   try{
     const r=await ai([{role:'user',content:system},{role:'assistant',content:'Entendido.'},...msgs],{cache:false,onText:({text})=>{out.textContent=text}});
@@ -181,10 +181,109 @@ $('clear').onclick=()=>{history=[];$('chat').replaceChildren()};
 const prefs={name:'',lang:'es',theme:'night',accent:'0',font:'0',size:'16',summary:'1',calm:''};
 const EN=Object.fromEntries(('Inicio=Home|Día=Day|Mes=Month|Año=Year|Ajustes=Settings|Tu nombre=Your name|Idioma=Language|Apariencia=Appearance|Noche=Night|Automático=Automatic|Letra=Font|Moderna=Modern|Clásica=Classic|Sencilla=Simple|Muy legible=Very readable|Tamaño de letra=Text size|Normal=Normal|Grande=Large|Muy grande=Very large|Resumen semanal emergente=Weekly pop-up summary|Animaciones=Animations|Sí=Yes|Turquesa=Turquoise|Azul=Blue|Morado=Purple|Verde=Green|Naranja=Orange|Descargar mis datos=Download my data|Borrar todos mis datos=Delete all my data|¿Seguro? Pulsa otra vez=Sure? Tap again|Cerrar=Close|Empezar=Start|¡Bienvenido! ¿Cómo te llamas?=Welcome! What is your name?|Tu año, paso a paso=Your year, step by step|Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.=Tick what you did each day, pick a face, write notes and follow your progress by day, month and year. Fulix IA can advise you.|Mi propósito para 2027=My goal for 2027|Creado por Felix Blanco Gonzalez=Created by Felix Blanco Gonzalez|Añadir hábito=Add habit|¿Quitar?=Remove?|¿Qué tal ha ido el día?=How was your day?|Notas del día=Day notes|Recordatorio para este día=Reminder for this day|Muy mal=Very bad|Mal=Bad|Regular=So-so|Bien=Good|Muy bien=Very good|Tu mes=Your month|Tu año, día a día=Your year, day by day|Cumplimiento por mes (%)=Completion by month (%)|Lee tu propósito, hábitos, caritas y notas recientes para aconsejarte.=Reads your goal, habits, faces and recent notes to advise you.|¿Cómo ha ido mi semana?=How was my week?|Ayúdame a ser constante=Help me stay consistent|Dame un reto para hoy=Give me a challenge for today|Preguntar=Ask|Borrar chat=Clear chat|Resumen de tu semana=Your week|Hacer ejercicio=Exercise|Leer 20 minutos=Read 20 minutes|Meditar=Meditate|Dormir 8 horas=Sleep 8 hours|enero=January|febrero=February|marzo=March|abril=April|mayo=May|junio=June|julio=July|agosto=August|septiembre=September|octubre=October|noviembre=November|diciembre=December|Marca lo que has hecho cada día. Se guarda solo.=Tick what you did each day. It saves automatically.|Marca algo para empezar tu racha=Tick something to start your streak|Aún no has puesto caritas esta semana.=No faces yet this week.').split('|').map(p=>p.split('=')));
 const RX=[[/Racha de (\d+) días? ?(seguidos)?/,'$1-day streak'],[/Días de racha/,'Streak days'],[/Media de la semana/,'Week average'],[/Ha sido una semana muy dura.*/,'A very hard week. Be kind to yourself and lean on someone.'],[/Semana complicada.*/,'A tough week. Pick one small way to care for yourself.'],[/Semana con altibajos.*/,'Ups and downs. Notice what helped on better days.'],[/Buena semana.*/,'Good week. Keep doing what works.'],[/Semana estupenda.*/,'Great week. Note what made it so good.'],[/(\d+) días con algo hecho y (\d+) casillas marcadas.*/,'$1 active days, $2 ticks. Tap a square to open that day.']];
+const L={gl:1,ast:2,ca:3,eu:4};
+const rows=t=>t.split('\n').map(r=>r.split('|'));
+const TABLE=rows(`Inicio|Inicio|Aniciu|Inici|Hasiera
+Día|Día|Día|Dia|Eguna
+Mes|Mes|Mes|Mes|Hilabetea
+Año|Ano|Añu|Any|Urtea
+Ajustes|Axustes|Axustes|Configuració|Ezarpenak
+Tu nombre|O teu nome|El to nome|El teu nom|Zure izena
+Idioma|Idioma|Llingua|Idioma|Hizkuntza
+Apariencia|Aparencia|Apariencia|Aparença|Itxura
+Noche|Noite|Nueche|Nit|Gaua
+Automático|Automático|Automáticu|Automàtic|Automatikoa
+Letra|Letra|Lletra|Lletra|Letra
+Moderna|Moderna|Moderna|Moderna|Modernoa
+Clásica|Clásica|Clásica|Clàssica|Klasikoa
+Sencilla|Sinxela|Cenciella|Senzilla|Sinplea
+Muy legible|Moi lexible|Mui lleexible|Molt llegible|Oso irakurterraza
+Tamaño de letra|Tamaño da letra|Tamañu de lletra|Mida de la lletra|Letraren tamaina
+Grande|Grande|Grande|Gran|Handia
+Muy grande|Moi grande|Mui grande|Molt gran|Oso handia
+Resumen semanal emergente|Resumo semanal emerxente|Resume selmanal emerxente|Resum setmanal emergent|Asteko laburpen-leihoa
+Animaciones|Animacións|Animaciones|Animacions|Animazioak
+Sí|Si|Sí|Sí|Bai
+No|Non|Non|No|Ez
+Color|Cor|Color|Color|Kolorea
+Turquesa|Turquesa|Turquesa|Turquesa|Turkesa
+Azul|Azul|Azul|Blau|Urdina
+Morado|Morado|Moráu|Morat|Morea
+Verde|Verde|Verde|Verd|Berdea
+Naranja|Laranxa|Naranxa|Taronja|Laranja
+Descargar mis datos|Descargar os meus datos|Descargar los mios datos|Baixar les meves dades|Deskargatu nire datuak
+Borrar todos mis datos|Borrar todos os meus datos|Desaniciar tolos mios datos|Esborrar totes les meves dades|Ezabatu nire datu guztiak
+Cerrar|Pechar|Zarrar|Tancar|Itxi
+Empezar|Comezar|Entamar|Començar|Hasi
+¡Bienvenido! ¿Cómo te llamas?|Benvido! Como te chamas?|¡Bienveníu! ¿Cómo te llames?|Benvingut! Com et dius?|Ongi etorri! Nola duzu izena?
+Tu año, paso a paso|O teu ano, paso a paso|El to añu, pasu a pasu|El teu any, pas a pas|Zure urtea, pausoz pauso
+Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.|Marca cada día o que fixeches, pon unha cariña, escribe as túas notas e mira como avanzas por día, mes e ano. Fulix IA pode aconsellarte.|Marca cada día lo que fixisti, pon una carina, escribi les tos notes y mira cómo avances per día, mes y añu. Fulix IA pue aconseyate.|Marca cada dia el que has fet, posa una careta, escriu les teves notes i mira com avances per dia, mes i any. Fulix IA et pot aconsellar.|Markatu egunero egindakoa, jarri aurpegi bat, idatzi oharrak eta ikusi aurrerapena egunka, hilabeteka eta urteka. Fulix IAk aholkuak eman diezazkizuke.
+Mi propósito para 2027|O meu propósito para 2027|El mio propósitu pa 2027|El meu propòsit per al 2027|2027rako nire asmoa
+Creado por Felix Blanco Gonzalez|Creado por Felix Blanco Gonzalez|Creáu por Felix Blanco Gonzalez|Creat per Felix Blanco Gonzalez|Sortzailea: Felix Blanco Gonzalez
+Añadir hábito|Engadir hábito|Amestar vezu|Afegir hàbit|Gehitu ohitura
+Añadir objetivo|Engadir obxectivo|Amestar oxetivu|Afegir objectiu|Gehitu helburua
+🎯 Objetivos de este día|🎯 Obxectivos deste día|🎯 Oxetivos d’esti día|🎯 Objectius d’aquest dia|🎯 Egun honetako helburuak
+¿Qué tal ha ido el día?|Que tal foi o día?|¿Qué tal foi el día?|Com ha anat el dia?|Zer moduz joan da eguna?
+Notas del día|Notas do día|Notes del día|Notes del dia|Eguneko oharrak
+Fotos del día|Fotos do día|Semeyes del día|Fotos del dia|Eguneko argazkiak
+Recordatorio para este día|Recordatorio para este día|Recordatoriu pa esti día|Recordatori per a aquest dia|Egun honetarako oroigarria
+Muy mal|Moi mal|Mui mal|Molt malament|Oso gaizki
+Mal|Mal|Mal|Malament|Gaizki
+Regular|Regular|Regular|Regular|Hala-hola
+Bien|Ben|Bien|Bé|Ongi
+Muy bien|Moi ben|Mui bien|Molt bé|Oso ongi
+Tu mes|O teu mes|El to mes|El teu mes|Zure hilabetea
+Tu año, día a día|O teu ano, día a día|El to añu, día a día|El teu any, dia a dia|Zure urtea, egunez egun
+Cuanto más intenso el color, más tareas hechas.|Canto máis intensa a cor, máis tarefas feitas.|Cuanto más intensu'l color, más xeres feches.|Com més intens el color, més tasques fetes.|Zenbat eta kolore biziagoa, orduan eta zeregin gehiago eginda.
+Cumplimiento por mes (%)|Cumprimento por mes (%)|Cumplimientu per mes (%)|Compliment per mes (%)|Hilabeteko betetzea (%)
+Lee tu propósito, hábitos, caritas y notas recientes para aconsejarte.|Le o teu propósito, hábitos, cariñas e notas recentes para aconsellarte.|Llee'l to propósitu, vezos, carines y notes recientes p’aconseyate.|Llegeix el teu propòsit, hàbits, caretes i notes recents per aconsellar-te.|Zure asmoa, ohiturak, aurpegiak eta azken oharrak irakurtzen ditu aholkatzeko.
+¿Cómo ha ido mi semana?|Como foi a miña semana?|¿Cómo foi la mio selmana?|Com ha anat la meva setmana?|Zer moduz joan da nire astea?
+Ayúdame a ser constante|Axúdame a ser constante|Ayúdame a ser constante|Ajuda’m a ser constant|Lagundu konstantea izaten
+Dame un reto para hoy|Dáme un reto para hoxe|Dame un retu pa güei|Dona’m un repte per a avui|Eman gaurko erronka bat
+Preguntar|Preguntar|Entrugar|Preguntar|Galdetu
+Borrar chat|Borrar chat|Desaniciar chat|Esborrar el xat|Ezabatu txata
+Resumen de tu semana|Resumo da túa semana|Resume de la to selmana|Resum de la teva setmana|Zure astearen laburpena
+Hacer ejercicio|Facer exercicio|Facer exerciciu|Fer exercici|Ariketa egin
+Leer 20 minutos|Ler 20 minutos|Lleer 20 minutos|Llegir 20 minuts|20 minutuz irakurri
+Meditar|Meditar|Meditar|Meditar|Meditatu
+Dormir 8 horas|Durmir 8 horas|Dormir 8 hores|Dormir 8 hores|8 ordu lo egin
+enero|xaneiro|xineru|gener|urtarrila
+febrero|febreiro|febreru|febrer|otsaila
+marzo|marzo|marzu|març|martxoa
+abril|abril|abril|abril|apirila
+mayo|maio|mayu|maig|maiatza
+junio|xuño|xunu|juny|ekaina
+julio|xullo|xunetu|juliol|uztaila
+agosto|agosto|agostu|agost|abuztua
+septiembre|setembro|setiembre|setembre|iraila
+octubre|outubro|ochobre|octubre|urria
+noviembre|novembro|payares|novembre|azaroa
+diciembre|decembro|avientu|desembre|abendua
+Ponle un nombre a este día|Ponlle un nome a este día|Ponle un nome a esti día|Posa un nom a aquest dia|Jarri izena egun honi
+Este año quiero…|Este ano quero…|Esti añu quiero…|Aquest any vull…|Aurten nahi dut…
+Ej.: correr 10 km|Ex.: correr 10 km|Ex.: correr 10 km|Ex.: córrer 10 km|Adib.: 10 km korrika egin
+Nuevo hábito|Novo hábito|Vezu nuevu|Nou hàbit|Ohitura berria
+Escribe cómo te ha ido…|Escribe como che foi…|Escribi cómo te foi…|Escriu com t’ha anat…|Idatzi zer moduz joan zaizun…
+Ej.: llamar al médico|Ex.: chamar ao médico|Ex.: llamar al médicu|Ex.: trucar al metge|Adib.: medikuari deitu
+Escribe tu pregunta|Escribe a túa pregunta|Escribi la to entruga|Escriu la teva pregunta|Idatzi zure galdera
+Marca algo para empezar tu racha|Marca algo para comezar a túa racha|Marca daqué pa entamar la to racha|Marca alguna cosa per començar la ratxa|Markatu zerbait bolada hasteko`),FRAG=rows(`Días de racha|Días de racha|Díes de racha|Dies de ratxa|Boladako egunak
+Racha de |Racha de |Racha de |Ratxa de |Bolada: 
+ días seguidos| días seguidos| díes siguíos| dies seguits| egun jarraian
+Media de la semana|Media da semana|Media de la selmana|Mitjana de la setmana|Asteko batez bestekoa
+Cumplimiento |Cumprimento |Cumplimientu |Compliment |Betetzea 
+Días activos|Días activos|Díes activos|Dies actius|Egun aktiboak
+Ánimo medio|Ánimo medio|Ánimu mediu|Ànim mitjà|Aldarte ertaina`);
+const LANG=()=>({es:'español',en:'inglés',gl:'gallego',ast:'asturiano',ca:'catalán',eu:'euskera'})[prefs.lang];
+function other(s){
+  const c=L[prefs.lang];if(!c)return s;
+  const k=s.trim(),row=TABLE.find(r=>r[0]===k);if(row)return s.replace(k,()=>row[c]);
+  return FRAG.reduce((a,r)=>a.replace(r[0],()=>r[c]),s);
+}
 function tr(n){
   if(n.parentElement?.closest('[data-user],script,style,textarea'))return;
   if(n.nodeValue!==n.out)n.es=n.nodeValue;
   let s=n.es;
+  if(prefs.lang!=='es'&&prefs.lang!=='en')s=other(s);
   if(prefs.lang==='en'){const k=s.trim();s=EN[k]?s.replace(k,EN[k]):RX.reduce((a,[r,v])=>a.replace(r,v),s)}
   n.out=s;if(n.nodeValue!==s)n.nodeValue=s;
 }
@@ -197,8 +296,9 @@ function look(){
   b.style.setProperty('--onink',day_?'#fff':'#08213a');
   b.style.setProperty('--f',["'Bricolage Grotesque',system-ui,sans-serif",'Georgia,serif','system-ui,sans-serif','Verdana,sans-serif'][prefs.font]);
   document.documentElement.style.fontSize=prefs.size+'px';document.documentElement.lang=prefs.lang;
-  $('greet').textContent=prefs.name?(prefs.lang==='en'?'Hi, ':'Hola, ')+prefs.name:'Mi 2027';
+  $('greet').textContent=prefs.name?({en:'Hi, ',gl:'Ola, ',eu:'Kaixo, '}[prefs.lang]||'Hola, ')+prefs.name:'Mi 2027';
   translate();
+  document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.ph||=e.placeholder;e.placeholder=other(e.dataset.ph)});
 }
 $('gear').onclick=()=>{document.querySelectorAll('[data-p]').forEach(e=>{e.value=prefs[e.dataset.p];e.disabled=!ready});$('settings').showModal()};
 document.querySelectorAll('[data-p]').forEach(e=>e.onchange=()=>{prefs[e.dataset.p]=e.value.trim();save('config');look()});
@@ -240,7 +340,7 @@ function dayExtras(){
   $('file').hidden=!store;$('file').disabled=!ready;
   $('photos').replaceChildren(...(photos[k]||[]).map(id=>{
     const d=document.createElement('div'),a=document.createElement('a'),img=document.createElement('img'),x=document.createElement('button');
-    img.src=a.href='/_blob/'+id;a.target='_blank';img.alt='Foto del día';a.append(img);x.textContent='Quitar';x.hidden=!store;
+    img.src=a.href=window.blobUrl?window.blobUrl(id):'/_blob/'+id;a.target='_blank';img.alt='Foto del día';a.append(img);x.textContent='Quitar';x.hidden=!store;
     x.onclick=async()=>{
       if(!x.dataset.sure){x.dataset.sure=1;x.textContent='¿Quitar?';return}
       try{await store.delete(id)}catch(e){$('photomsg').textContent='No se ha podido quitar la foto.';return}
@@ -365,21 +465,33 @@ if(!window.claude){
   const prepare=async q=>{
     if(!q)return;
     const recent=days.filter(k=>k<=day&&(done(k)||moods[k]!=null||notes[k])).slice(-7);
-    const text='Eres Fulix IA, un mentor de desarrollo personal cercano y concreto. Responde en '+(prefs.lang==='en'?'inglés':'español')+', breve y con un máximo de dos pasos realistas.\nMi nombre: '+prefs.name+'\nMi propósito: '+plan+'\nMis hábitos: '+habits.map(h=>h.n).join(', ')+'\nMis últimos días:\n'+recent.map(k=>k+': '+done(k)+'/'+habits.length+' hábitos, ánimo '+(MOODS[moods[k]]?.[1]||'sin indicar')+(notes[k]?', nota: '+notes[k]:'')).join('\n')+'\nMi pregunta: '+q;
+    const text='Eres Fulix IA, un mentor de desarrollo personal cercano y concreto. Responde en '+LANG()+', breve y con un máximo de dos pasos realistas.\nMi nombre: '+prefs.name+'\nMi propósito: '+plan+'\nMis hábitos: '+habits.map(h=>h.n).join(', ')+'\nMis últimos días:\n'+recent.map(k=>k+': '+done(k)+'/'+habits.length+' hábitos, ánimo '+(MOODS[moods[k]]?.[1]||'sin indicar')+(notes[k]?', nota: '+notes[k]:'')).join('\n')+'\nMi pregunta: '+q;
     $('q').value='';bubble(q,true);
     const out=bubble('');
     try{await navigator.clipboard.writeText(text);out.textContent='Consulta copiada. Abre una de estas opciones, inicia sesión y pégala:\n'}
     catch(e){out.textContent='Copia este texto y pégalo en una de estas opciones:\n\n'+text+'\n\n'}
     for(const [name,url] of [['Abrir Claude','https://claude.ai/new'],['Abrir ChatGPT','https://chatgpt.com/']]){
       const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=name;
+      if(/Android/i.test(navigator.userAgent)){const pkg=name.includes('Claude')?'com.anthropic.claude':'com.openai.chatgpt';a.removeAttribute('target');a.href='intent://'+url.slice(8)+'#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(url)+';end'}
       a.style.cssText='display:inline-block;margin:8px 8px 0 0;padding:12px 16px;border-radius:12px;background:var(--on);color:var(--onink,#08213a);font-weight:700;text-decoration:none';out.append(a)}
     out.scrollIntoView({block:'nearest'});
   };
   $('ask').disabled=false;
   $('ask').onclick=()=>prepare($('q').value.trim());
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>prepare(b.textContent));
-  $('photomsg').textContent='Las fotos solo funcionan en la versión de Claude.';
-  $('file').hidden=true;
+  const urls={};window.blobUrl=id=>urls[id]||'';
+  const open=indexedDB.open('m27-fotos',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('f');
+  open.onerror=()=>{$('photomsg').textContent='Este navegador no permite guardar fotos.'};
+  open.onsuccess=()=>{
+    const db=open.result;
+    const run=fn=>new Promise((ok,no)=>{const t=db.transaction('f','readwrite');fn(t.objectStore('f'));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)});
+    const api={
+      upload:async b=>{const id='p'+Date.now()+Math.random().toString(36).slice(2,7);await run(o=>o.put(b,id));urls[id]=URL.createObjectURL(b);return{id}},
+      delete:async id=>{await run(o=>o.delete(id));delete urls[id]}};
+    const c=db.transaction('f').objectStore('f').openCursor();
+    c.onsuccess=()=>{const r=c.result;if(r){urls[r.key]=URL.createObjectURL(r.value);r.continue()}else{store=api;$('photomsg').textContent='Las fotos se guardan solo en este dispositivo.';dayExtras()}};
+  };
   $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
 }
 </script></body></html>
