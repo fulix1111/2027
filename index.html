@@ -84,11 +84,13 @@ body.calm *{transition:none!important}
 @property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
 #gear{background:none;border:0;color:var(--soft);display:grid;place-items:center}
 #today{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 0 14px}#today::first-letter{text-transform:uppercase}
-#ring{transition:--p .7s ease;margin:0 6px 12px;box-shadow:0 2px 0 #1d6f70,0 4px 0 #1a6266,0 6px 0 #17555c,0 8px 0 #144952,0 10px 0 #113d48,0 18px 18px #0008;animation:ring3d 5s ease-in-out infinite}
-#ring b{box-shadow:inset 0 7px 10px #0007,0 -1px 0 #ffffff30}
-@keyframes ring3d{0%,100%{transform:perspective(400px) rotateX(32deg) rotateY(-18deg)}50%{transform:perspective(400px) rotateX(24deg) rotateY(18deg) translateY(-5px)}}
-body.calm #ring{animation:none;transform:perspective(400px) rotateX(28deg)}
-@media(prefers-reduced-motion:reduce){#ring{animation:none;transform:perspective(400px) rotateX(28deg);transition:none}}
+#ring{position:relative;transition:--p .7s ease;box-shadow:0 8px 16px #0009,0 3px 0 #0005;animation:float3d 3.5s ease-in-out infinite}
+#ring::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 76%,#0006 79%,#0000 84%,#fff7 89%,#0000 93%,#0007 100%)}
+#ring b{box-shadow:inset 0 5px 10px #0007,inset 0 -2px 4px #fff2}
+@keyframes float3d{50%{transform:translateY(-4px) scale(1.04)}}
+body.calm #ring{animation:none}
+@media(prefers-reduced-motion:reduce){#ring{animation:none;transition:none}}
+footer{grid-column:1/-1;text-align:center;font-size:.75rem;color:var(--soft);border-top:1px solid var(--line);margin-top:24px;padding-top:14px;line-height:1.9}footer a{color:var(--on);display:inline-block;padding:2px 8px;overflow-wrap:anywhere}footer p{margin:4px 0}
 </style></head><body><main>
 <header><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
@@ -122,6 +124,11 @@ body.calm #ring{animation:none;transform:perspective(400px) rotateX(28deg)}
 <dialog id="summaryBox"><h2>Resumen de tu semana</h2><p id="boxText"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <section id="mes" class="tab"><h2>Tu mes</h2><select id="msel" aria-label="Mes"></select><div id="cal"></div><p id="mstats"></p></section>
 <section id="anio" class="tab"><h2>Tu año, día a día</h2><p>Cuanto más intenso el color, más tareas hechas.</p><p id="summary"></p><div id="year"></div><h2 style="margin-top:20px">Cumplimiento por mes (%)</h2><div id="chart"></div></section>
+<footer><strong>Contacto</strong><p>Felix Blanco Gonzalez</p>
+<p><a href="tel:+34629032589">📞 629 032 589</a><a href="mailto:felixbg1111@gmail.com">✉️ felixbg1111@gmail.com</a><a href="https://wa.me/34629032589" target="_blank" rel="noopener">WhatsApp</a></p>
+<p>Escríbeme para dudas, sugerencias o errores.</p>
+<p>Privacidad: tus datos se guardan en tu dispositivo.</p>
+<p>© 2026 fulixproject · Todos los derechos reservados</p></footer>
 </main>
 <nav aria-label="Secciones"><button data-t="inicio" aria-pressed="true">Inicio</button><button data-t="hoy" aria-pressed="false">Día</button><button data-t="mes" aria-pressed="false">Mes</button><button data-t="anio" aria-pressed="false">Año</button><button data-t="ia" aria-pressed="false">Fulix IA</button></nav>
 <script>
@@ -191,7 +198,10 @@ const EN=Object.fromEntries(('Inicio=Home|Día=Day|Mes=Month|Año=Year|Ajustes=S
 const RX=[[/Racha de (\d+) días? ?(seguidos)?/,'$1-day streak'],[/Días de racha/,'Streak days'],[/Media de la semana/,'Week average'],[/Ha sido una semana muy dura.*/,'A very hard week. Be kind to yourself and lean on someone.'],[/Semana complicada.*/,'A tough week. Pick one small way to care for yourself.'],[/Semana con altibajos.*/,'Ups and downs. Notice what helped on better days.'],[/Buena semana.*/,'Good week. Keep doing what works.'],[/Semana estupenda.*/,'Great week. Note what made it so good.'],[/(\d+) días con algo hecho y (\d+) casillas marcadas.*/,'$1 active days, $2 ticks. Tap a square to open that day.']];
 const L={gl:1,ast:2,ca:3,eu:4};
 const rows=t=>t.split('\n').map(r=>r.split('|'));
-const TABLE=rows(`Inicio|Inicio|Aniciu|Inici|Hasiera
+const TABLE=rows(`Contacto|Contacto|Contautu|Contacte|Harremana
+Escríbeme para dudas, sugerencias o errores.|Escríbeme para dúbidas, suxestións ou erros.|Escríbime pa duldes, suxerencies o errores.|Escriu-me per a dubtes, suggeriments o errors.|Idatzi zalantza, iradokizun edo akatsetarako.
+Privacidad: tus datos se guardan en tu dispositivo.|Privacidade: os teus datos gárdanse no teu dispositivo.|Privacidá: los tos datos guárdense nel to preséu.|Privadesa: les teves dades es desen al teu dispositiu.|Pribatutasuna: zure datuak zure gailuan gordetzen dira.
+Inicio|Inicio|Aniciu|Inici|Hasiera
 Día|Día|Día|Dia|Eguna
 Mes|Mes|Mes|Mes|Hilabetea
 Año|Ano|Añu|Any|Urtea
@@ -287,6 +297,7 @@ function other(s){
   const k=s.trim(),row=TABLE.find(r=>r[0]===k);if(row)return s.replace(k,()=>row[c]);
   return FRAG.reduce((a,r)=>a.replace(r[0],()=>r[c]),s);
 }
+Object.assign(EN,{Contacto:'Contact','Escríbeme para dudas, sugerencias o errores.':'Write to me with questions, suggestions or bugs.','Privacidad: tus datos se guardan en tu dispositivo.':'Privacy: your data is stored on your device.'});
 function tr(n){
   if(n.parentElement?.closest('[data-user],script,style,textarea'))return;
   if(n.nodeValue!==n.out)n.es=n.nodeValue;
