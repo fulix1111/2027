@@ -81,10 +81,18 @@ nav{display:flex;gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:5;backgr
 .opt{display:block;margin:10px 0}.opt input[type=text]{margin-top:4px}dialog{max-height:85vh;overflow:auto;width:420px}
 body.calm *{transition:none!important}
 #photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}#photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}#photos button{width:100%}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+#gear{background:none;border:0;color:var(--soft);display:grid;place-items:center}
+#today{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 0 14px}#today::first-letter{text-transform:uppercase}
+#ring{transition:--p .7s ease;margin:0 6px 12px;box-shadow:0 2px 0 #1d6f70,0 4px 0 #1a6266,0 6px 0 #17555c,0 8px 0 #144952,0 10px 0 #113d48,0 18px 18px #0008;animation:ring3d 5s ease-in-out infinite}
+#ring b{box-shadow:inset 0 7px 10px #0007,0 -1px 0 #ffffff30}
+@keyframes ring3d{0%,100%{transform:perspective(400px) rotateX(32deg) rotateY(-18deg)}50%{transform:perspective(400px) rotateX(24deg) rotateY(18deg) translateY(-5px)}}
+body.calm #ring{animation:none;transform:perspective(400px) rotateX(28deg)}
+@media(prefers-reduced-motion:reduce){#ring{animation:none;transform:perspective(400px) rotateX(28deg);transition:none}}
 </style></head><body><main>
-<header><button id="gear" aria-label="Ajustes">⚙️</button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></header>
+<header><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
-<section id="inicio" class="tab show"><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
+<section id="inicio" class="tab show"><p id="today" data-user></p><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
  <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
  <p id="use"></p><p id="coming" data-user></p></section>
 <section id="hoy" class="tab">
@@ -289,6 +297,8 @@ function tr(n){
 }
 function translate(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode())tr(w.currentNode)}
 new MutationObserver(translate).observe(document.body,{childList:true,subtree:true,characterData:true});
+function today(){$('today').textContent=new Date().toLocaleDateString([prefs.lang,'es'],{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+today();document.addEventListener('visibilitychange',today);
 function look(){
   const b=document.body,day_=prefs.theme==='day'||(prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
   b.dataset.mode=day_?'day':'night';b.classList.toggle('calm',!!prefs.calm);
@@ -297,6 +307,7 @@ function look(){
   b.style.setProperty('--f',["'Bricolage Grotesque',system-ui,sans-serif",'Georgia,serif','system-ui,sans-serif','Verdana,sans-serif'][prefs.font]);
   document.documentElement.style.fontSize=prefs.size+'px';document.documentElement.lang=prefs.lang;
   $('greet').textContent=prefs.name?({en:'Hi, ',gl:'Ola, ',eu:'Kaixo, '}[prefs.lang]||'Hola, ')+prefs.name:'Mi 2027';
+  today();
   translate();
   document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.ph||=e.placeholder;e.placeholder=other(e.dataset.ph)});
 }
