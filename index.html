@@ -94,12 +94,15 @@ footer{grid-column:1/-1;text-align:center;font-size:.75rem;color:var(--soft);bor
 header{flex-wrap:wrap}#mbox{flex:1 1 100%;min-width:0}#mname{text-transform:capitalize;font-weight:700;margin:0 0 6px;color:var(--ink)}
 #mbar{display:flex;align-items:flex-end;gap:2px;height:80px;border-bottom:1px solid var(--line)}#mbar i{flex:1;height:3px;background:var(--line);border-radius:3px 3px 0 0;transition:height .4s}#mbar i.on{background:var(--on)}#mbar i.sel{outline:2px solid var(--ink)}
 .wk{display:flex;align-items:center;gap:14px}.wk #week{flex:1;min-width:0}.wk #ring{margin:12px 4px 0 0}
+#wx{position:absolute;top:10px;right:66px;min-width:48px;padding:0 8px;background:none;border:0;font-size:1rem}body[data-tab]:not([data-tab=inicio]) #wx{display:none}
+#quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--on);background:var(--field);border-radius:0 12px 12px 0;white-space:pre-line}
 </style></head><body><main>
-<header><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
+<header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
 <section id="inicio" class="tab show"><p id="today" data-user></p><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
  <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
- <p id="use"></p><p id="coming" data-user></p></section>
+ <blockquote id="quote" data-user></blockquote><p id="use"></p><p id="nudge" data-user></p>
+ <div class="row" data-user><label for="rtime" style="flex:0 1 auto">Aviso diario a las</label><input type="time" id="rtime" value="21:00"><button id="ics">Añadir al calendario</button></div><p id="coming" data-user></p></section>
 <section id="hoy" class="tab">
  <div class="row"><button id="prev" aria-label="Día anterior">‹</button><input type="date" id="date" min="2027-01-01" max="2027-12-31" aria-label="Fecha"><button id="next" aria-label="Día siguiente">›</button></div>
  <h3 class="sub"><input id="title" type="text" placeholder="Ponle un nombre a este día" aria-label="Nombre del día" maxlength="60"></h3>
@@ -526,4 +529,48 @@ if(!window.claude){
   };
   $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
 }
+</script><script>
+const FRASES=[
+['Séneca','«No nos atrevemos a muchas cosas porque son difíciles; son difíciles porque no nos atrevemos.»'],
+['Lao Tse','«Un viaje de mil leguas empieza con un paso.»'],
+['Epicteto','«Primero di quién quieres ser; después haz lo que tengas que hacer.»'],
+['Idea de David Goggins','Hazte responsable de tu progreso y no esperes a tener ganas para empezar.'],
+['Marco Aurelio','«No discutas más cómo debe ser una persona buena: sélo.»'],
+['Idea de Brian Tracy','Empieza el día por la tarea que más te cuesta; lo demás pesará menos.'],
+['Aristóteles','«Lo que hay que aprender a hacer, lo aprendemos haciéndolo.»'],
+['Virgilio','«Pueden porque creen que pueden.»'],
+['Idea de James Clear','Un hábito pequeño repetido cada día vale más que un gran esfuerzo aislado.'],
+['Nietzsche','«Quien tiene un porqué para vivir puede soportar casi cualquier cómo.»'],
+['Horacio','«Quien ha empezado ya tiene hecha la mitad.»'],
+['Idea de Stephen Covey','Antes de empezar, ten claro adónde quieres llegar.'],
+['Séneca','«Ningún viento es favorable para quien no sabe a qué puerto va.»'],
+['Confucio','«Aprender sin pensar es inútil; pensar sin aprender, peligroso.»'],
+['Cervantes','«Cada uno es hijo de sus obras.»'],
+['Marco Aurelio','«Si no conviene, no lo hagas; si no es verdad, no lo digas.»'],
+['Ovidio','«La gota horada la piedra.»'],
+['Aristóteles','«Una golondrina no hace verano.»']];
+const diaN=Math.floor(Date.now()/864e5),f=FRASES[diaN%FRASES.length];
+$('quote').textContent=f[1]+'\n— '+f[0];
+setTimeout(()=>{let n=0;const d=new Date();while(visits.includes(iso(d))){n++;d.setDate(d.getDate()-1)}
+  $('nudge').textContent=n>1?'🔥 Llevas '+n+' días. Vuelve mañana para no perder la racha.':'🌱 Hoy empieza tu racha. Vuelve mañana para continuarla.'},1500);
+$('ics').onclick=()=>{
+  const t=($('rtime').value||'21:00').replace(':','')+'00',hoy=iso(new Date()).replaceAll('-','');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//fulixproject//2027//ES','BEGIN:VEVENT','UID:m27-diario@fulixproject','DTSTAMP:'+hoy+'T000000Z','DTSTART:'+hoy+'T'+t,'DURATION:PT5M','RRULE:FREQ=DAILY;UNTIL=20271231T235959','SUMMARY:🔥 2027: no pierdas tu racha','DESCRIPTION:Entra y marca tu día: '+location.href.split('?')[0],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Marca tu día en 2027','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='recordatorio-2027.ics';a.click()};
+let hayTiempo=false;
+function tiempo(){
+  navigator.geolocation?.getCurrentPosition(async p=>{try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude.toFixed(2)+'&longitude='+p.coords.longitude.toFixed(2)+'&current=temperature_2m,weather_code';
+    const c=(await (await fetch(u)).json()).current,k=c.weather_code;
+    const icon=k===0?'☀️':k<4?'⛅':k<50?'🌫️':k<70?'🌧️':k<80?'❄️':k<85?'🌧️':k<95?'❄️':'⛈️';
+    $('wx').textContent=icon+' '+Math.round(c.temperature_2m)+'°';hayTiempo=true;
+    try{localStorage.setItem('m27-tiempo','1')}catch(e){}
+  }catch(e){$('wx').textContent='🌤️ –'}},()=>{$('wx').textContent='🌤️ –';hayTiempo=true},{timeout:10000});
+}
+$('wx').onclick=()=>{
+  if(!hayTiempo){tiempo();return}
+  if(/iPhone|iPad/.test(navigator.userAgent))location.href='weather://';
+  else window.open('https://www.google.com/search?q=el+tiempo','_blank','noopener');
+};
+try{if(localStorage.getItem('m27-tiempo'))tiempo()}catch(e){}
 </script></body></html>
