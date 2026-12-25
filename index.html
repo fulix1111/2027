@@ -1,148 +1,5 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2027</title>
-<meta name="claude:search" content="Rastreador de hábitos para 2027. Marcas cada día las casillas de lo que has hecho y ves tu progreso en un mapa del año y una gráfica por meses. Habit tracker de desarrollo personal.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#172247;--soft:#5b6485;--line:#d9dfee;--on:#3d4fe0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10142a;--card:#191f3b;--ink:#edf0ff;--soft:#a3abce;--line:#2e365c;--on:#8391ff}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#10142a;--card:#191f3b;--ink:#edf0ff;--soft:#a3abce;--line:#2e365c;--on:#8391ff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:880px;margin:auto;padding:24px 16px}
-h1{font-size:2.6rem;margin:0}h2{font-size:1.15rem;margin:0 0 12px}
-p{color:var(--soft);margin:4px 0 16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-label{display:flex;gap:12px;align-items:center;flex:1;min-width:0;padding:9px 0;overflow-wrap:anywhere}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--on);flex:none}
-li{display:flex;align-items:center;border-bottom:1px solid var(--line)}ul{list-style:none;padding:0;margin:8px 0 12px}
-.x{border:0;color:var(--soft)}
-.scroll{overflow-x:auto}
-#year{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;padding:3px}
-#year button{padding:0;border:0;border-radius:3px;background:var(--line)}
-#year button i{display:block;height:100%;border-radius:3px;background:var(--on)}
-#year button[aria-current]{outline:2px solid var(--ink)}
-#chart{display:flex;gap:6px;height:180px}
-#chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem;color:var(--soft)}
-#chart b{width:100%;background:var(--on);border-radius:4px 4px 0 0}
-body{--bg:#111638;--card:#1b2250;--ink:#f4f5ff;--soft:#b4bbe6;--line:#323b78;--on:#38d9c0;color-scheme:dark;min-height:100vh}
-html{background:#111638}
-main{max-width:1080px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
-.author{font-size:1.05rem;color:var(--on);font-weight:700}header p{color:var(--soft);margin:4px 0 0}h1{font-size:2.2rem;line-height:1.1}
-#ring{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--on) var(--p,0%),var(--line) 0)}
-#ring b{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.3rem}
-section{border-radius:20px}
-button,input{min-height:48px;border-radius:12px;background:#242c63}
-button{touch-action:manipulation}
-#add{background:var(--on);color:#08213a;font-weight:700;border:0}
-#date{flex:1;min-width:0;text-align:center}#prev,#next{width:52px;font-size:1.6rem;padding:0}
-ul{display:grid;gap:10px;margin:14px 0}
-h3.sub{font-size:1.05rem;margin:18px 0 8px}
-#moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#moods button{padding:6px 0;font-size:1.6rem;line-height:1.2}#moods small{display:block;font-size:.72rem;color:var(--soft)}#moods button[aria-pressed=true]{border:2px solid var(--on);background:#1f4a62}#moods [aria-pressed=true] small{color:var(--ink)}
-textarea{width:100%;min-height:110px;font:inherit;color:inherit;background:#242c63;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
-#year .month button{font-size:.75rem;line-height:1;overflow:hidden}
-li{border:2px solid var(--line);border-radius:14px;padding:0 4px 0 14px}
-li:has(:checked){border-color:var(--on);background:#1f4a62}
-label{min-height:60px;font-size:1.1rem;cursor:pointer}
-input[type=checkbox]{width:30px;height:30px;min-height:0;accent-color:var(--on)}
-.x{background:none;min-width:48px;padding:4px}
-#year{display:grid;grid-template:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:0}
-.month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-content:start}
-.month h3{grid-column:1/-1;margin:0;font-size:1rem;text-transform:capitalize}
-#year .month button{min-height:0;aspect-ratio:1;background:var(--line);border-radius:5px}
-#chart{height:200px;gap:4px}#chart b{min-height:3px}
-nav{display:none}
-@media(min-width:860px){main{display:grid;grid-template-columns:380px 1fr;gap:0 16px;align-items:start}header,#status{grid-column:1/-1}#hoy{grid-row:span 2}}
-@media(max-width:859px){main{padding:12px 12px 96px}.tab{display:none}.tab.show{display:block}
-nav{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;border:0;background:none}nav button[aria-pressed=true]{background:var(--on);color:#08213a;font-weight:700}}
-input[type=text],#rem,#title,#q{width:100%}
-#week{display:flex;gap:6px;height:110px;margin-top:12px}#week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem;color:var(--soft)}#week b{width:100%;height:3px;background:var(--on);border-radius:4px 4px 0 0;transition:height .4s}#week .sel{color:var(--ink);font-weight:700}
-#answer{white-space:pre-wrap;color:var(--ink)}#coming{color:var(--ink);white-space:pre-line}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--on);border-radius:20px;max-width:min(90vw,380px);padding:22px}dialog::backdrop{background:#0009}
-@media(min-width:860px){#hoy{grid-row:span 3}}
-body{--field:#242c63;--sel:color-mix(in srgb,var(--on) 25%,var(--card));font-family:var(--f,'Bricolage Grotesque',system-ui,sans-serif);display:flex;flex-direction:column}
-body[data-mode=day]{--bg:#eef1f9;--card:#fff;--ink:#172247;--soft:#515a80;--line:#d3d9ee;--field:#f4f6fd;color-scheme:light}
-html:has(body[data-mode=day]){background:#eef1f9}
-button,input,select,textarea{font:inherit;background:var(--field);color:var(--ink)}select{min-height:48px;border-radius:12px;border:1px solid var(--line);padding:6px;width:100%}
-li:has(:checked),#moods button[aria-pressed=true]{background:var(--sel)}
-#add,#ask,nav button[aria-pressed=true]{background:var(--on);color:var(--onink,#08213a)}
-main{display:block;max-width:860px;width:100%;padding-bottom:96px}.tab{display:none}.tab.show{display:block}
-header{position:relative;padding-top:64px}#gear{position:absolute;top:10px;right:10px;width:48px;font-size:1.5rem;padding:0}body[data-tab]:not([data-tab=inicio]) #gear{display:none}
-nav{display:flex;gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}nav button{flex:1;border:0;padding:4px;font-size:.9rem}
-@media(min-width:860px){nav{position:sticky;top:0;bottom:auto;order:-1;justify-content:center;border:0}nav button{max-width:150px}main{padding-bottom:24px}}
-#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}#cal button{padding:2px;min-height:56px;line-height:1.2;font-size:.85rem}#cal span{text-align:center;color:var(--soft)}
-#chat div{white-space:pre-wrap;padding:10px 14px;border-radius:14px;margin:8px 0;background:var(--field)}#chat div.me{background:var(--sel);margin-left:15%}
-.opt{display:block;margin:10px 0}.opt input[type=text]{margin-top:4px}dialog{max-height:85vh;overflow:auto;width:420px}
-body.calm *{transition:none!important}
-#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}#photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}#photos button{width:100%}
-@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
-#gear{background:none;border:0;color:var(--soft);display:grid;place-items:center}
-#today{font-size:1.25rem;font-weight:700;color:var(--ink);margin:0 0 14px}#today::first-letter{text-transform:uppercase}
-#ring{position:relative;transition:--p .7s ease;box-shadow:0 8px 16px #0009,0 3px 0 #0005;animation:float3d 3.5s ease-in-out infinite}
-#ring::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 76%,#0006 79%,#0000 84%,#fff7 89%,#0000 93%,#0007 100%)}
-#ring b{box-shadow:inset 0 5px 10px #0007,inset 0 -2px 4px #fff2}
-@keyframes float3d{50%{transform:translateY(-4px) scale(1.04)}}
-body.calm #ring{animation:none}
-@media(prefers-reduced-motion:reduce){#ring{animation:none;transition:none}}
-footer{grid-column:1/-1;text-align:center;font-size:.75rem;color:var(--soft);border-top:1px solid var(--line);margin-top:24px;padding-top:14px;line-height:1.9}footer a{color:var(--on);display:inline-block;padding:2px 8px;overflow-wrap:anywhere}footer p{margin:4px 0}
-header{flex-wrap:wrap}#mbox{flex:1 1 100%;min-width:0}#mname{text-transform:capitalize;font-weight:700;margin:0 0 6px;color:var(--ink)}
-#mbar{display:flex;align-items:flex-end;gap:2px;height:80px;border-bottom:1px solid var(--line)}#mbar i{flex:1;height:3px;background:var(--line);border-radius:3px 3px 0 0;transition:height .4s}#mbar i.on{background:var(--on)}#mbar i.sel{outline:2px solid var(--ink)}
-.wk{display:flex;align-items:center;gap:14px}.wk #week{flex:1;min-width:0}.wk #ring{margin:12px 4px 0 0}
-#wx{position:absolute;top:10px;right:66px;min-width:48px;padding:0 8px;background:none;border:0;font-size:1rem}body[data-tab]:not([data-tab=inicio]) #wx{display:none}
-#quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--on);background:var(--field);border-radius:0 12px 12px 0;white-space:pre-line}
-body{font-family:var(--f,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);background-image:radial-gradient(circle at 10% 8%,color-mix(in srgb,var(--on) 35%,transparent),transparent 34rem),radial-gradient(circle at 95% 40%,#7c5cff55,transparent 32rem),radial-gradient(circle at 20% 90%,#ff6fae33,transparent 30rem)}
-header,section,nav,dialog{background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff30,0 10px 30px #0003;border-radius:28px}
-body[data-mode=day] :is(header,section,nav,dialog){border-color:#fff;box-shadow:0 10px 30px #1722471f}
-button,input,select,textarea{border-radius:16px}button{border-radius:999px}#cal button,#moods button{border-radius:16px}#year .month button{border-radius:6px}li{border-radius:20px}
-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:999px}
-@media(min-width:860px){nav{top:8px;bottom:auto;margin:8px auto 0;width:min(820px,95%)}}
-#streak{display:none}#quote{white-space:pre-line;color:var(--ink);font-size:1.05rem;margin:10px 0 0;animation:up .8s both}
-.tab.show{animation:up .45s cubic-bezier(.2,.8,.2,1) both}header{animation:up .6s both}
-button{transition:transform .2s,background-color .25s}button:active{transform:scale(.93)}
-li:has(:checked){animation:pop .35s ease}#mbar i{animation:grow .7s ease both;transform-origin:bottom}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{50%{transform:scale(1.025)}}@keyframes grow{from{transform:scaleY(0)}}
-body.calm *{animation:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body{isolation:isolate}body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--on) 22%,transparent),transparent 30%),radial-gradient(circle at 70% 70%,#a06bff30,transparent 32%);animation:drift 18s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(9%,-7%) scale(1.12)}}
-input[type=checkbox]:checked{animation:tick .4s ease}@keyframes tick{50%{transform:scale(1.35) rotate(-8deg)}}
-#moods button[aria-pressed=true]{animation:tick .45s ease}
-#gear svg{transition:transform .5s}#gear:active svg{transform:rotate(120deg)}
-#wx{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{translate:0 -3px}}
-nav button[aria-pressed=true]{animation:tick .35s ease}
-dialog[open]{animation:up .35s ease both}
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;margin:0;border:0;padding:0;background:none;max-width:none;max-height:none;overflow:hidden}
-</style></head><body><main>
-<header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
-<p id="status" role="status">Cargando tus datos…</p>
-<section id="inicio" class="tab show"><p id="today" data-user></p><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
- <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
- <p id="use"></p>
- <div class="row" data-user id="avisos"><label for="rtime" style="flex:0 1 auto">Aviso diario a las</label><input type="time" id="rtime" value="21:00"><button id="ics">Crear aviso</button><p id="avisoinfo"></p></div><p id="coming" data-user></p></section>
-<section id="hoy" class="tab">
- <div class="row"><button id="prev" aria-label="Día anterior">‹</button><input type="date" id="date" min="2027-01-01" max="2027-12-31" aria-label="Fecha"><button id="next" aria-label="Día siguiente">›</button></div>
- <h3 class="sub"><input id="title" type="text" placeholder="Ponle un nombre a este día" aria-label="Nombre del día" maxlength="60"></h3>
- <h3 class="sub">🎯 Objetivos de este día</h3><div class="row"><input id="goal" type="text" placeholder="Ej.: correr 10 km" aria-label="Nuevo objetivo" maxlength="100" style="flex:1;min-width:0"><button id="addgoal">Añadir objetivo</button></div><ul id="goals"></ul>
- <div class="wk"><div id="week" aria-label="Cumplimiento de la semana"></div><div id="ring" aria-label="Progreso del día"><b id="pct">0%</b></div></div><p id="weektext"></p>
- <ul id="list"></ul>
- <div class="row"><input id="new" placeholder="Nuevo hábito" maxlength="60" style="flex:1;min-width:0"><button id="add">Añadir hábito</button></div>
- <h3 class="sub">¿Qué tal ha ido el día?</h3><div id="moods"></div>
- <h3 class="sub"><label for="note" style="padding:0;min-height:0">Notas del día</label></h3><textarea id="note" placeholder="Escribe cómo te ha ido…" maxlength="2000"></textarea>
- <h3 class="sub">Fotos del día</h3><div id="photos"></div><input id="file" type="file" accept="image/*" multiple aria-label="Adjuntar fotos" style="width:100%"><p id="photomsg" role="status"></p>
- <h3 class="sub">Recordatorio para este día</h3><input id="rem" type="text" placeholder="Ej.: llamar al médico" aria-label="Recordatorio" maxlength="120">
-</section>
-<section id="ia" class="tab"><h2>Fulix IA</h2><p>Lee tu propósito, hábitos, caritas y notas recientes para aconsejarte.</p><div class="row" id="chips"><button>¿Cómo ha ido mi semana?</button><button>Ayúdame a ser constante</button><button>Dame un reto para hoy</button></div><div id="chat" data-user aria-live="polite"></div><input id="q" type="text" placeholder="Escribe tu pregunta" aria-label="Tu pregunta" maxlength="500"><p class="row"><button id="ask">Preguntar</button><button id="clear">Borrar chat</button></p></section>
-<dialog id="hello"><h2>¡Bienvenido! ¿Cómo te llamas?</h2><input id="hname" type="text" aria-label="Tu nombre" maxlength="30"><p><button id="go">Empezar</button></p></dialog>
-<dialog id="settings"><h2>Ajustes</h2>
-<label class="opt">Tu nombre<input type="text" data-p="name" maxlength="30"></label>
-<label class="opt">Idioma<select data-p="lang"><option value="es">Español</option><option value="en">English</option><option value="gl">Galego</option><option value="ast">Asturianu</option><option value="ca">Català</option><option value="eu">Euskara</option></select></label>
-<label class="opt">Apariencia<select data-p="theme"><option value="night">Noche</option><option value="day">Día</option><option value="auto">Automático</option></select></label>
-<label class="opt">Color<select data-p="accent"><option value="0">Turquesa</option><option value="1">Azul</option><option value="2">Morado</option><option value="3">Verde</option><option value="4">Naranja</option></select></label>
+value="3">Verde</option><option value="4">Naranja</option><option value="5">Rosa</option><option value="6">Rojo</option><option value="7">Amarillo</option><option value="8">Fucsia</option><option value="9">Lima</option><option value="10">Cian</option><option value="11">Coral</option><option value="12">Lavanda</option><option value="13">Menta</option><option value="14">Índigo</option></select></label>
+<label class="opt">Estilo especial<select data-p="skin"><option value="">Normal</option><option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option><option value="ororosa">Oro rosa</option><option value="esmeralda">Esmeralda</option><option value="zafiro">Zafiro</option><option value="neon">Neón</option><option value="oled">Negro puro</option></select></label>
 <label class="opt">Letra<select data-p="font"><option value="0">Moderna</option><option value="1">Clásica</option><option value="2">Sencilla</option><option value="3">Muy legible</option></select></label>
 <label class="opt">Tamaño de letra<select data-p="size"><option value="16">Normal</option><option value="18">Grande</option><option value="20">Muy grande</option></select></label>
 <label class="opt">Resumen semanal emergente<select data-p="summary"><option value="1">Sí</option><option value="">No</option></select></label>
@@ -227,7 +84,7 @@ async function ask(q){
 $('ask').onclick=()=>ask($('q').value.trim());$('q').onkeydown=e=>{if(e.key==='Enter')$('ask').click()};
 document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>ask(b.textContent));
 $('clear').onclick=()=>{history=[];$('chat').replaceChildren()};
-const prefs={name:'',lang:'es',theme:'night',accent:'0',font:'0',size:'16',summary:'1',calm:''};
+const prefs={name:'',birth:'',skin:'',lang:'es',theme:'night',accent:'0',font:'0',size:'16',summary:'1',calm:''};
 const EN=Object.fromEntries(('Inicio=Home|Día=Day|Mes=Month|Año=Year|Ajustes=Settings|Tu nombre=Your name|Idioma=Language|Apariencia=Appearance|Noche=Night|Automático=Automatic|Letra=Font|Moderna=Modern|Clásica=Classic|Sencilla=Simple|Muy legible=Very readable|Tamaño de letra=Text size|Normal=Normal|Grande=Large|Muy grande=Very large|Resumen semanal emergente=Weekly pop-up summary|Animaciones=Animations|Sí=Yes|Turquesa=Turquoise|Azul=Blue|Morado=Purple|Verde=Green|Naranja=Orange|Descargar mis datos=Download my data|Borrar todos mis datos=Delete all my data|¿Seguro? Pulsa otra vez=Sure? Tap again|Cerrar=Close|Empezar=Start|¡Bienvenido! ¿Cómo te llamas?=Welcome! What is your name?|Tu año, paso a paso=Your year, step by step|Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.=Tick what you did each day, pick a face, write notes and follow your progress by day, month and year. Fulix IA can advise you.|Mi propósito para 2027=My goal for 2027|Creado por Felix Blanco Gonzalez=Created by Felix Blanco Gonzalez|Añadir hábito=Add habit|¿Quitar?=Remove?|¿Qué tal ha ido el día?=How was your day?|Notas del día=Day notes|Recordatorio para este día=Reminder for this day|Muy mal=Very bad|Mal=Bad|Regular=So-so|Bien=Good|Muy bien=Very good|Tu mes=Your month|Tu año, día a día=Your year, day by day|Cumplimiento por mes (%)=Completion by month (%)|Lee tu propósito, hábitos, caritas y notas recientes para aconsejarte.=Reads your goal, habits, faces and recent notes to advise you.|¿Cómo ha ido mi semana?=How was my week?|Ayúdame a ser constante=Help me stay consistent|Dame un reto para hoy=Give me a challenge for today|Preguntar=Ask|Borrar chat=Clear chat|Resumen de tu semana=Your week|Hacer ejercicio=Exercise|Leer 20 minutos=Read 20 minutes|Meditar=Meditate|Dormir 8 horas=Sleep 8 hours|enero=January|febrero=February|marzo=March|abril=April|mayo=May|junio=June|julio=July|agosto=August|septiembre=September|octubre=October|noviembre=November|diciembre=December|Marca lo que has hecho cada día. Se guarda solo.=Tick what you did each day. It saves automatically.|Marca algo para empezar tu racha=Tick something to start your streak|Aún no has puesto caritas esta semana.=No faces yet this week.').split('|').map(p=>p.split('=')));
 const RX=[[/Racha de (\d+) días? ?(seguidos)?/,'$1-day streak'],[/Días de racha/,'Streak days'],[/Media de la semana/,'Week average'],[/Ha sido una semana muy dura.*/,'A very hard week. Be kind to yourself and lean on someone.'],[/Semana complicada.*/,'A tough week. Pick one small way to care for yourself.'],[/Semana con altibajos.*/,'Ups and downs. Notice what helped on better days.'],[/Buena semana.*/,'Good week. Keep doing what works.'],[/Semana estupenda.*/,'Great week. Note what made it so good.'],[/(\d+) días con algo hecho y (\d+) casillas marcadas.*/,'$1 active days, $2 ticks. Tap a square to open that day.']];
 const L={gl:1,ast:2,ca:3,eu:4};
@@ -325,8 +182,58 @@ Media de la semana|Media da semana|Media de la selmana|Mitjana de la setmana|Ast
 Cumplimiento |Cumprimento |Cumplimientu |Compliment |Betetzea 
 Días activos|Días activos|Díes activos|Dies actius|Egun aktiboak
 Ánimo medio|Ánimo medio|Ánimu mediu|Ànim mitjà|Aldarte ertaina`);
-const LANG=()=>({es:'español',en:'inglés',gl:'gallego',ast:'asturiano',ca:'catalán',eu:'euskera'})[prefs.lang];
+const LANG=()=>({es:'español',en:'inglés',gl:'gallego',ast:'asturiano',ca:'catalán',eu:'euskera',fr:'francés',it:'italiano',pt:'portugués',de:'alemán',nl:'neerlandés',ro:'rumano'})[prefs.lang];
+const T2=rows(`Inicio|Accueil|Home|Início|Start|Start|Acasă
+Día|Jour|Giorno|Dia|Tag|Dag|Zi
+Mes|Mois|Mese|Mês|Monat|Maand|Lună
+Año|Année|Anno|Ano|Jahr|Jaar|An
+Ajustes|Réglages|Impostazioni|Definições|Einstellungen|Instellingen|Setări
+Tu nombre|Ton prénom|Il tuo nome|O teu nome|Dein Name|Je naam|Numele tău
+Tu cumpleaños|Ton anniversaire|Il tuo compleanno|O teu aniversário|Dein Geburtstag|Je verjaardag|Ziua ta
+Idioma|Langue|Lingua|Idioma|Sprache|Taal|Limbă
+Apariencia|Apparence|Aspetto|Aparência|Darstellung|Weergave|Aspect
+Noche|Nuit|Notte|Noite|Nacht|Nacht|Noapte
+Color|Couleur|Colore|Cor|Farbe|Kleur|Culoare
+Letra|Police|Carattere|Letra|Schrift|Lettertype|Font
+Animaciones|Animations|Animazioni|Animações|Animationen|Animaties|Animații
+Cerrar|Fermer|Chiudi|Fechar|Schließen|Sluiten|Închide
+Empezar|Commencer|Inizia|Começar|Starten|Beginnen|Începe
+Tu año, paso a paso|Ton année, pas à pas|Il tuo anno, passo dopo passo|O teu ano, passo a passo|Dein Jahr, Schritt für Schritt|Jouw jaar, stap voor stap|Anul tău, pas cu pas
+Mi propósito para 2027|Mon objectif pour 2027|Il mio proposito per il 2027|O meu objetivo para 2027|Mein Vorsatz für 2027|Mijn voornemen voor 2027|Obiectivul meu pentru 2027
+Añadir hábito|Ajouter une habitude|Aggiungi abitudine|Adicionar hábito|Gewohnheit hinzufügen|Gewoonte toevoegen|Adaugă obicei
+Añadir objetivo|Ajouter un objectif|Aggiungi obiettivo|Adicionar objetivo|Ziel hinzufügen|Doel toevoegen|Adaugă obiectiv
+¿Qué tal ha ido el día?|Comment s’est passée ta journée ?|Com’è andata la giornata?|Como correu o dia?|Wie war dein Tag?|Hoe was je dag?|Cum a fost ziua?
+Notas del día|Notes du jour|Note del giorno|Notas do dia|Tagesnotizen|Notities|Notițele zilei
+Fotos del día|Photos du jour|Foto del giorno|Fotos do dia|Fotos des Tages|Foto’s van de dag|Fotografiile zilei
+Recordatorio para este día|Rappel pour ce jour|Promemoria per oggi|Lembrete para este dia|Erinnerung für diesen Tag|Herinnering voor deze dag|Memento pentru această zi
+Muy mal|Très mal|Molto male|Muito mal|Sehr schlecht|Heel slecht|Foarte rău
+Mal|Mal|Male|Mal|Schlecht|Slecht|Rău
+Regular|Moyen|Così così|Mais ou menos|Geht so|Matig|Așa și așa
+Bien|Bien|Bene|Bem|Gut|Goed|Bine
+Muy bien|Très bien|Molto bene|Muito bem|Sehr gut|Heel goed|Foarte bine
+Tu mes|Ton mois|Il tuo mese|O teu mês|Dein Monat|Jouw maand|Luna ta
+Hacer ejercicio|Faire du sport|Fare esercizio|Fazer exercício|Sport treiben|Sporten|Exerciții
+Leer 20 minutos|Lire 20 minutes|Leggere 20 minuti|Ler 20 minutos|20 Minuten lesen|20 minuten lezen|Citit 20 de minute
+Meditar|Méditer|Meditare|Meditar|Meditieren|Mediteren|Meditație
+Dormir 8 horas|Dormir 8 heures|Dormire 8 ore|Dormir 8 horas|8 Stunden schlafen|8 uur slapen|Somn 8 ore
+Preguntar|Demander|Chiedi|Perguntar|Fragen|Vragen|Întreabă
+Borrar chat|Effacer|Cancella chat|Apagar conversa|Chat löschen|Chat wissen|Șterge
+Contacto|Contact|Contatti|Contacto|Kontakt|Contact|Contact
+enero|janvier|gennaio|janeiro|Januar|januari|ianuarie
+febrero|février|febbraio|fevereiro|Februar|februari|februarie
+marzo|mars|marzo|março|März|maart|martie
+abril|avril|aprile|abril|April|april|aprilie
+mayo|mai|maggio|maio|Mai|mei|mai
+junio|juin|giugno|junho|Juni|juni|iunie
+julio|juillet|luglio|julho|Juli|juli|iulie
+agosto|août|agosto|agosto|August|augustus|august
+septiembre|septembre|settembre|setembro|September|september|septembrie
+octubre|octobre|ottobre|outubro|Oktober|oktober|octombrie
+noviembre|novembre|novembre|novembro|November|november|noiembrie
+diciembre|décembre|dicembre|dezembro|Dezember|december|decembrie
+Días de racha|Jours d’affilée|Giorni di fila|Dias seguidos|Tage in Folge|Dagen op rij|Zile la rând`),L2={fr:1,it:2,pt:3,de:4,nl:5,ro:6};
 function other(s){
+  const d=L2[prefs.lang];if(d){const k=s.trim(),r=T2.find(r=>r[0]===k);return r?s.replace(k,()=>r[d]):s.replace('Días de racha',()=>T2.at(-1)[d])}
   const c=L[prefs.lang];if(!c)return s;
   const k=s.trim(),row=TABLE.find(r=>r[0]===k);if(row)return s.replace(k,()=>row[c]);
   return FRAG.reduce((a,r)=>a.replace(r[0],()=>r[c]),s);
@@ -347,18 +254,18 @@ today();document.addEventListener('visibilitychange',today);
 function look(){
   const b=document.body,day_=prefs.theme==='day'||(prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
   b.dataset.mode=day_?'day':'night';b.classList.toggle('calm',!!prefs.calm);
-  b.style.setProperty('--on',[['#38d9c0','#0f766e'],['#7cc4ff','#1d4ed8'],['#c3a6ff','#6d28d9'],['#86e08f','#166534'],['#ffb36b','#9a3412']][prefs.accent][day_?1:0]);
+  b.style.setProperty('--on',[['#38d9c0','#0f766e'],['#7cc4ff','#1d4ed8'],['#c3a6ff','#6d28d9'],['#86e08f','#166534'],['#ffb36b','#9a3412'],['#ff9ecb','#be185d'],['#ff7b7b','#b91c1c'],['#ffe066','#854d0e'],['#f27bf2','#a21caf'],['#c6f25c','#4d7c0f'],['#5ce6ff','#0e7490'],['#ff9a85','#c2410c'],['#d5c6ff','#7c3aed'],['#a6ffdd','#047857'],['#9aa5ff','#3730a3']][prefs.accent][day_?1:0]);
   b.style.setProperty('--onink',day_?'#fff':'#08213a');
   b.style.setProperty('--f',['-apple-system,BlinkMacSystemFont,system-ui,sans-serif','Georgia,serif','system-ui,sans-serif','Verdana,sans-serif'][prefs.font]);
   document.documentElement.style.fontSize=prefs.size+'px';document.documentElement.lang=prefs.lang;
-  $('greet').textContent=prefs.name?({en:'Hi, ',gl:'Ola, ',eu:'Kaixo, '}[prefs.lang]||'Hola, ')+prefs.name:'Mi 2027';
+  $('greet').textContent=prefs.name?({en:'Hi, ',gl:'Ola, ',eu:'Kaixo, ',fr:'Salut, ',it:'Ciao, ',pt:'Olá, ',de:'Hallo, ',nl:'Hoi, ',ro:'Salut, '}[prefs.lang]||'Hola, ')+prefs.name:'Mi 2027';
   today();
   translate();
   document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.ph||=e.placeholder;e.placeholder=other(e.dataset.ph)});
 }
 $('gear').onclick=()=>{document.querySelectorAll('[data-p]').forEach(e=>{e.value=prefs[e.dataset.p];e.disabled=!ready});$('settings').showModal()};
 document.querySelectorAll('[data-p]').forEach(e=>e.onchange=()=>{prefs[e.dataset.p]=e.value.trim();save('config');look()});
-$('go').onclick=()=>{const n=$('hname').value.trim();if(!n)return;prefs.name=n;save('config');look();$('hello').close()};
+$('go').onclick=()=>{const n=$('hname').value.trim(),c=$('hbirth').value;if(!n||!c)return;prefs.name=n;prefs.birth=c;save('config');look();$('hello').close()};
 $('hname').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 window.claude?.use('downloads').then(d=>{if(!d){$('export').hidden=true;return}$('export').onclick=()=>d.save({filename:'mi-2027.json',data:JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals,photos},null,2)}).catch(()=>{})});
 $('wipe').onclick=async()=>{
@@ -631,4 +538,37 @@ document.addEventListener('change',e=>{
   const g=goals[day]||[];
   if(done(day)===habits.length&&g.every(o=>o.ok)){confeti();if(!still())$('ring').animate([{scale:'1'},{scale:'1.25'},{scale:'1'}],{duration:700,easing:'ease-out'})}
 });
+</script><script>
+const SKINS={oro:['#1a1405','#2e2408','#fff6d6','#d9c586','#8a6d1d','#3b2f0c','#ffd54a','#2b1f00'],plata:['#14171c','#2a2f38','#f5f7fa','#c3cad6','#7d8796','#353b46','#e3e8f0','#1b2029'],bronce:['#1b100a','#321e12','#ffeede','#d9b59a','#8c5a35','#412818','#e89a5b','#2b1200'],ororosa:['#1f1214','#3a2125','#fff0ee','#e6bdb9','#98625f','#4a2b30','#f4b4a8','#3a1410'],esmeralda:['#041a13','#0a2f23','#e8fff5','#9fd6c0','#1f7a59','#103d2e','#3ee6a0','#002b1a'],zafiro:['#050d26','#0c1a48','#eaf0ff','#a8bbee','#2c4aa8','#132560','#5c8dff','#00103a'],neon:['#07000f','#16002b','#f8efff','#cbb0ff','#7a00ff','#22003f','#39ff14','#062000'],oled:['#000000','#0b0b0d','#ffffff','#a1a1aa','#2a2a30','#141417','#ffffff','#000000']};
+const VARS=['--bg','--card','--ink','--soft','--line','--field','--on','--onink'];
+const lookBase=look;
+look=function(){
+  VARS.forEach(v=>document.body.style.removeProperty(v));document.documentElement.style.background='';
+  lookBase();
+  const k=SKINS[prefs.skin];if(!k)return;
+  VARS.forEach((v,i)=>document.body.style.setProperty(v,k[i]));document.body.dataset.mode='night';document.documentElement.style.background=k[0];
+};
+function fiesta(title,text,cake){
+  const d=document.createElement('dialog');d.id='party';d.setAttribute('data-user','');
+  const velas=[70,100,130].map(x=>'<rect x="'+(x-3)+'" y="42" width="6" height="28" rx="2" fill="#7cc4ff"/><path class="llama" d="M'+x+' 22q10 12 0 19q-10-7 0-19" fill="#ffc233"/>').join('');
+  d.innerHTML=(cake?'<svg viewBox="0 0 200 165" aria-hidden="true">'+velas+'<rect x="45" y="68" width="110" height="38" rx="10" fill="#ff8fb8"/><rect x="25" y="102" width="150" height="48" rx="12" fill="#c98a5a"/><path d="M25 114q15 18 30 0t30 0t30 0t30 0t30 0v-6q0-6-12-6H37q-12 0-12 12" fill="#fff3e0"/><rect x="10" y="150" width="180" height="8" rx="4" fill="#cbd2e6"/></svg>':'<p style="font-size:4rem;margin:0">🎉</p>')+'<h2></h2><p></p><button>Cerrar</button>';
+  d.querySelector('h2').textContent=title;d.querySelector('h2+p').textContent=text;
+  d.querySelector('button').onclick=()=>{d.close();d.remove()};
+  document.body.append(d);d.showModal();confeti();
+}
+function celebrar(){
+  const prueba=new URLSearchParams(location.search).get('prueba');
+  const t=new Date(),md=iso(t).slice(5);
+  let b=(prefs.birth||'').slice(5);
+  if(b==='02-29'&&new Date(t.getFullYear(),1,29).getMonth()!==1)b='02-28';
+  const once=k=>{try{if(localStorage.getItem(k)===iso(t))return false;localStorage.setItem(k,iso(t))}catch(e){}return true};
+  if(prueba==='31'||(md==='08-31'&&once('m27-felix')))fiesta('¡Es 31 de agosto!','Felicita a Felix, que se lo merece. 🥳',false);
+  if(prueba==='cumple'||(md===b&&once('m27-cumple')))fiesta('¡Feliz cumpleaños, '+prefs.name+'!','Que tengas un día genial. Pide un deseo.',true);
+}
+$('go').addEventListener('click',()=>{if(prefs.birth)setTimeout(celebrar,300)});
+setTimeout(()=>{
+  if(!ready)return;look();
+  if(!prefs.name||!prefs.birth){$('hname').value=prefs.name;if(!$('hello').open){$('hello').oncancel=e=>e.preventDefault();$('hello').showModal()}}
+  else celebrar();
+},400);
 </script></body></html>
