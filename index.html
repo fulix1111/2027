@@ -108,6 +108,15 @@ button{transition:transform .2s,background-color .25s}button:active{transform:sc
 li:has(:checked){animation:pop .35s ease}#mbar i{animation:grow .7s ease both;transform-origin:bottom}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{50%{transform:scale(1.025)}}@keyframes grow{from{transform:scaleY(0)}}
 body.calm *{animation:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{isolation:isolate}body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--on) 22%,transparent),transparent 30%),radial-gradient(circle at 70% 70%,#a06bff30,transparent 32%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(9%,-7%) scale(1.12)}}
+input[type=checkbox]:checked{animation:tick .4s ease}@keyframes tick{50%{transform:scale(1.35) rotate(-8deg)}}
+#moods button[aria-pressed=true]{animation:tick .45s ease}
+#gear svg{transition:transform .5s}#gear:active svg{transform:rotate(120deg)}
+#wx{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{translate:0 -3px}}
+nav button[aria-pressed=true]{animation:tick .35s ease}
+dialog[open]{animation:up .35s ease both}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;margin:0;border:0;padding:0;background:none;max-width:none;max-height:none;overflow:hidden}
 </style></head><body><main>
 <header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
@@ -589,4 +598,37 @@ $('wx').onclick=()=>{
   else window.open('https://www.google.com/search?q=el+tiempo','_blank','noopener');
 };
 try{if(localStorage.getItem('m27-tiempo'))tiempo()}catch(e){}
+</script><script>
+const still=()=>prefs.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function entra(){
+  if(still())return;
+  document.querySelectorAll('.tab.show>*').forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:450,delay:Math.min(i*55,500),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+  document.querySelectorAll('.tab.show #week b,.tab.show #chart b,#mbar i').forEach((e,i)=>{e.style.transformOrigin='bottom';e.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:650,delay:i*18,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'})});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',entra));
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button,label');if(!b||still())return;
+  const r=document.createElement('span');r.setAttribute('data-user','');
+  r.style.cssText='position:fixed;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:15;border:2px solid var(--on);left:'+(e.clientX-9)+'px;top:'+(e.clientY-9)+'px';
+  (b.closest('dialog')||document.body).append(r);
+  r.animate([{opacity:.8,transform:'scale(.4)'},{opacity:0,transform:'scale(3)'}],{duration:500,easing:'ease-out'}).onfinish=()=>r.remove();
+});
+function confeti(){
+  if(still()||document.getElementById('confetti'))return;
+  const c=document.createElement('canvas');c.id='confetti';c.width=innerWidth;c.height=innerHeight;document.body.append(c);
+  const x=c.getContext('2d'),colors=['#38d9c0','#ffd166','#ff6fae','#7cc4ff','#c3a6ff'];
+  const p=Array.from({length:160},(_,i)=>({x:i%2?0:c.width,y:c.height*.75,vx:(i%2?1:-1)*(2+Math.random()*c.width/90),vy:-(8+Math.random()*c.height/55),a:Math.random()*6,c:colors[i%5]}));
+  const start=performance.now();let prev=start;
+  (function frame(t){
+    const dt=Math.min(3,(t-prev)/16.7);prev=t;x.clearRect(0,0,c.width,c.height);
+    for(const o of p){o.vx*=Math.pow(.985,dt);o.vy=Math.min(o.vy+.35*dt,4);o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=.15*dt;
+      x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.c;x.fillRect(-5,-3,10,6*Math.abs(Math.cos(o.a))+1);x.restore()}
+    if(t-start<3500)requestAnimationFrame(frame);else c.remove();
+  })(start);
+}
+document.addEventListener('change',e=>{
+  if(!e.target.matches('#list input,#goals input')||!e.target.checked)return;
+  const g=goals[day]||[];
+  if(done(day)===habits.length&&g.every(o=>o.ok)){confeti();if(!still())$('ring').animate([{scale:'1'},{scale:'1.25'},{scale:'1'}],{duration:700,easing:'ease-out'})}
+});
 </script></body></html>
