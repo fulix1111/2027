@@ -96,13 +96,25 @@ header{flex-wrap:wrap}#mbox{flex:1 1 100%;min-width:0}#mname{text-transform:capi
 .wk{display:flex;align-items:center;gap:14px}.wk #week{flex:1;min-width:0}.wk #ring{margin:12px 4px 0 0}
 #wx{position:absolute;top:10px;right:66px;min-width:48px;padding:0 8px;background:none;border:0;font-size:1rem}body[data-tab]:not([data-tab=inicio]) #wx{display:none}
 #quote{margin:14px 0;padding:14px 16px;border-left:4px solid var(--on);background:var(--field);border-radius:0 12px 12px 0;white-space:pre-line}
+body{font-family:var(--f,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);background-image:radial-gradient(circle at 10% 8%,color-mix(in srgb,var(--on) 35%,transparent),transparent 34rem),radial-gradient(circle at 95% 40%,#7c5cff55,transparent 32rem),radial-gradient(circle at 20% 90%,#ff6fae33,transparent 30rem)}
+header,section,nav,dialog{background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff30,0 10px 30px #0003;border-radius:28px}
+body[data-mode=day] :is(header,section,nav,dialog){border-color:#fff;box-shadow:0 10px 30px #1722471f}
+button,input,select,textarea{border-radius:16px}button{border-radius:999px}#cal button,#moods button{border-radius:16px}#year .month button{border-radius:6px}li{border-radius:20px}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:999px}
+@media(min-width:860px){nav{top:8px;bottom:auto;margin:8px auto 0;width:min(820px,95%)}}
+#streak{display:none}#quote{white-space:pre-line;color:var(--ink);font-size:1.05rem;margin:10px 0 0;animation:up .8s both}
+.tab.show{animation:up .45s cubic-bezier(.2,.8,.2,1) both}header{animation:up .6s both}
+button{transition:transform .2s,background-color .25s}button:active{transform:scale(.93)}
+li:has(:checked){animation:pop .35s ease}#mbar i{animation:grow .7s ease both;transform-origin:bottom}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{50%{transform:scale(1.025)}}@keyframes grow{from{transform:scaleY(0)}}
+body.calm *{animation:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
+<header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
 <section id="inicio" class="tab show"><p id="today" data-user></p><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
  <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
- <blockquote id="quote" data-user></blockquote><p id="use"></p><p id="nudge" data-user></p>
- <div class="row" data-user><label for="rtime" style="flex:0 1 auto">Aviso diario a las</label><input type="time" id="rtime" value="21:00"><button id="ics">Añadir al calendario</button></div><p id="coming" data-user></p></section>
+ <p id="use"></p>
+ <div class="row" data-user id="avisos"><label for="rtime" style="flex:0 1 auto">Aviso diario a las</label><input type="time" id="rtime" value="21:00"><button id="ics">Crear aviso</button><p id="avisoinfo"></p></div><p id="coming" data-user></p></section>
 <section id="hoy" class="tab">
  <div class="row"><button id="prev" aria-label="Día anterior">‹</button><input type="date" id="date" min="2027-01-01" max="2027-12-31" aria-label="Fecha"><button id="next" aria-label="Día siguiente">›</button></div>
  <h3 class="sub"><input id="title" type="text" placeholder="Ponle un nombre a este día" aria-label="Nombre del día" maxlength="60"></h3>
@@ -328,7 +340,7 @@ function look(){
   b.dataset.mode=day_?'day':'night';b.classList.toggle('calm',!!prefs.calm);
   b.style.setProperty('--on',[['#38d9c0','#0f766e'],['#7cc4ff','#1d4ed8'],['#c3a6ff','#6d28d9'],['#86e08f','#166534'],['#ffb36b','#9a3412']][prefs.accent][day_?1:0]);
   b.style.setProperty('--onink',day_?'#fff':'#08213a');
-  b.style.setProperty('--f',["'Bricolage Grotesque',system-ui,sans-serif",'Georgia,serif','system-ui,sans-serif','Verdana,sans-serif'][prefs.font]);
+  b.style.setProperty('--f',['-apple-system,BlinkMacSystemFont,system-ui,sans-serif','Georgia,serif','system-ui,sans-serif','Verdana,sans-serif'][prefs.font]);
   document.documentElement.style.fontSize=prefs.size+'px';document.documentElement.lang=prefs.lang;
   $('greet').textContent=prefs.name?({en:'Hi, ',gl:'Ola, ',eu:'Kaixo, '}[prefs.lang]||'Hola, ')+prefs.name:'Mi 2027';
   today();
@@ -551,12 +563,16 @@ const FRASES=[
 ['Aristóteles','«Una golondrina no hace verano.»']];
 const diaN=Math.floor(Date.now()/864e5),f=FRASES[diaN%FRASES.length];
 $('quote').textContent=f[1]+'\n— '+f[0];
-setTimeout(()=>{let n=0;const d=new Date();while(visits.includes(iso(d))){n++;d.setDate(d.getDate()-1)}
-  $('nudge').textContent=n>1?'🔥 Llevas '+n+' días. Vuelve mañana para no perder la racha.':'🌱 Hoy empieza tu racha. Vuelve mañana para continuarla.'},1500);
 $('ics').onclick=()=>{
-  const t=($('rtime').value||'21:00').replace(':','')+'00',hoy=iso(new Date()).replaceAll('-','');
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//fulixproject//2027//ES','BEGIN:VEVENT','UID:m27-diario@fulixproject','DTSTAMP:'+hoy+'T000000Z','DTSTART:'+hoy+'T'+t,'DURATION:PT5M','RRULE:FREQ=DAILY;UNTIL=20271231T235959','SUMMARY:🔥 2027: no pierdas tu racha','DESCRIPTION:Entra y marca tu día: '+location.href.split('?')[0],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Marca tu día en 2027','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='recordatorio-2027.ics';a.click()};
+  const hora=$('rtime').value||'21:00';
+  if(/iPhone|iPad/.test(navigator.userAgent)){
+    $('avisoinfo').textContent='En iPhone:\n1. Abre la app Recordatorios.\n2. Crea «Marcar mi día en 2027».\n3. Toca ⓘ, activa Fecha y Hora ('+hora+').\n4. En Repetir elige Cada día.\nComprueba que las notificaciones de Recordatorios están activadas.';return}
+  const d=new Date(),[h,m]=hora.split(':');d.setHours(+h,+m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+  const f=x=>iso(x).replaceAll('-','')+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+  const q=new URLSearchParams({action:'TEMPLATE',text:'🔥 Marcar mi día en 2027',details:location.href.split('?')[0],dates:f(d)+'/'+f(new Date(+d+6e5)),recur:'RRULE:FREQ=DAILY;UNTIL=20271231T235959Z',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+  $('avisoinfo').textContent='Pulsa Guardar en Google Calendar y deja activada una notificación a la hora del evento.';
+  window.open('https://calendar.google.com/calendar/render?'+q,'_blank');
+};
 let hayTiempo=false;
 function tiempo(){
   navigator.geolocation?.getCurrentPosition(async p=>{try{
