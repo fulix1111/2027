@@ -119,6 +119,14 @@ dialog[open]{animation:up .35s ease both}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;margin:0;border:0;padding:0;background:none;max-width:none;max-height:none;overflow:hidden}
 #ia{position:relative;padding-bottom:30px}#secret{position:absolute;left:12px;bottom:6px;font-size:9px;color:var(--soft);opacity:.35;text-decoration:none;padding:6px}
 #party{text-align:center}#party svg{width:220px;max-width:100%}.llama{animation:flick .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}@keyframes flick{to{transform:scale(.8,1.2) rotate(5deg)}}
+.autor{min-height:0;background:none;border:0;padding:6px 0;color:var(--on);font-weight:700;text-decoration:underline dotted;text-underline-offset:4px}#bio{display:block;font-size:.9rem;color:var(--soft);white-space:normal;animation:up .35s ease both}
+#greet{background:linear-gradient(100deg,var(--ink) 30%,var(--on) 45%,#c9a7ff 55%,var(--ink) 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite}@keyframes brillo{from{background-position:100% 0}to{background-position:-150% 0}}
+#plan{border:2px solid transparent;background:linear-gradient(var(--field),var(--field)) padding-box,linear-gradient(var(--giro,0deg),var(--on),#a98bff55,var(--on)) border-box;animation:giro 8s linear infinite}@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes giro{to{--giro:360deg}}
+header{overflow:hidden}header::after{content:"✦  ·   ✧";position:absolute;top:16px;left:22px;color:var(--on);letter-spacing:12px;pointer-events:none;animation:titila 3.5s ease-in-out infinite}@keyframes titila{50%{opacity:.2;translate:0 -3px}}
+input,textarea,select{transition:box-shadow .3s}:is(input,textarea,select):focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--on) 30%,transparent)}
+#use{display:inline-block;animation:latido 3s ease-in-out infinite;transform-origin:left}@keyframes latido{50%{transform:scale(1.04)}}
+#add,#ask,#ics,#addgoal{position:relative;overflow:hidden}:is(#add,#ask,#ics,#addgoal)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 35%,#ffffff55 50%,#0000 65%);translate:-100% 0;animation:reflejo 5s ease-in-out infinite}@keyframes reflejo{60%,100%{translate:100% 0}}
+@media(hover:hover){#cal button:hover,#moods button:hover,li:hover{translate:0 -2px}}li,#cal button,#moods button{transition:translate .25s,background-color .3s,transform .2s}
 </style></head><body><main>
 <header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
@@ -709,7 +717,7 @@ function celebrar(){
   let b=(prefs.birth||'').slice(5);
   if(b==='02-29'&&new Date(t.getFullYear(),1,29).getMonth()!==1)b='02-28';
   const once=k=>{try{if(localStorage.getItem(k)===iso(t))return false;localStorage.setItem(k,iso(t))}catch(e){}return true};
-  if(prueba==='31'||(md==='08-31'&&once('m27-felix')))fiesta('¡Es 31 de agosto!','Felicita a Felix, que se lo merece. 🥳',false);
+  if(prueba==='31'||(md==='08-31'&&b!=='08-31'&&once('m27-felix')))fiesta('¡Hoy es el cumpleaños de Felix! 🎂','Felicítale, que se lo merece. 🥳',true);
   if(prueba==='cumple'||(md===b&&once('m27-cumple')))fiesta('¡Feliz cumpleaños, '+prefs.name+'!','Que tengas un día genial. Pide un deseo.',true);
 }
 $('go').addEventListener('click',()=>{if(prefs.birth)setTimeout(celebrar,300)});
@@ -718,4 +726,37 @@ setTimeout(()=>{
   if(!prefs.name||!prefs.birth){$('hname').value=prefs.name;if(!$('hello').open){$('hello').oncancel=e=>e.preventDefault();$('hello').showModal()}}
   else celebrar();
 },400);
+</script><script>
+const BIOS={
+'Séneca':'Filósofo estoico y escritor romano nacido en Córdoba (c. 4 a. C. – 65). Fue consejero del emperador Nerón.',
+'Lao Tse':'Sabio de la antigua China al que la tradición atribuye el Tao Te Ching, base del taoísmo. Se duda de los detalles de su vida.',
+'Epicteto':'Filósofo estoico (c. 50 – 135). Nació esclavo, logró la libertad y enseñó a centrarse en lo que depende de uno.',
+'Marco Aurelio':'Emperador romano (121 – 180) y filósofo estoico. Escribió las reflexiones conocidas como Meditaciones.',
+'Aristóteles':'Filósofo griego (384 – 322 a. C.), discípulo de Platón y maestro de Alejandro Magno.',
+'Virgilio':'Poeta romano (70 – 19 a. C.), autor de la Eneida.',
+'Nietzsche':'Filósofo alemán (1844 – 1900), autor de Así habló Zaratustra.',
+'Horacio':'Poeta romano (65 – 8 a. C.), famoso por la expresión «carpe diem».',
+'Confucio':'Pensador chino (551 – 479 a. C.) que dio gran importancia al estudio, el respeto y la virtud.',
+'Cervantes':'Escritor español (1547 – 1616), autor de Don Quijote de la Mancha.',
+'Ovidio':'Poeta romano (43 a. C. – c. 17), autor de Las metamorfosis.',
+'David Goggins':'Estadounidense nacido en 1975, ex Navy SEAL, ultrafondista y autor de Can’t Hurt Me.',
+'Brian Tracy':'Autor y conferenciante canadiense-estadounidense (1944) sobre productividad y ventas. Escribió ¡Tráguese ese sapo!',
+'James Clear':'Escritor estadounidense, autor de Hábitos atómicos.',
+'Stephen Covey':'Escritor y profesor estadounidense (1932 – 2012), autor de Los 7 hábitos de la gente altamente efectiva.'};
+const quien=f[0].replace('Idea de ',''),autor=document.createElement('button'),bio=document.createElement('span');
+autor.className='autor';autor.textContent='— '+f[0]+' ⓘ';autor.setAttribute('aria-expanded','false');bio.id='bio';bio.hidden=true;bio.textContent=BIOS[quien]||'';
+autor.onclick=()=>{bio.hidden=!bio.hidden;autor.setAttribute('aria-expanded',!bio.hidden)};
+$('quote').replaceChildren(f[1],document.createElement('br'),autor,bio);
+const crear=$('ics').onclick;
+$('ics').onclick=()=>{
+  if($('avisoinfo').textContent){$('avisoinfo').textContent='';$('ics').textContent='Crear aviso';return}
+  crear();$('ics').textContent='Ocultar';
+};
+if('IntersectionObserver' in window){
+  const ver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!still()){e.target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:600,easing:'ease-out'});ver.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('footer,#mbox,.month').forEach(e=>ver.observe(e));
+  new MutationObserver(()=>document.querySelectorAll('.month').forEach(e=>ver.observe(e))).observe($('year'),{childList:true});
+}
+let antes=$('pct').textContent;
+new MutationObserver(()=>{const t=$('pct').textContent;if(t!==antes){antes=t;if(!still())$('pct').animate([{scale:'1.45'},{scale:'1'}],{duration:400,easing:'ease-out'})}}).observe($('pct'),{childList:true,characterData:true,subtree:true});
 </script></body></html>
