@@ -127,6 +127,10 @@ input,textarea,select{transition:box-shadow .3s}:is(input,textarea,select):focus
 #use{display:inline-block;animation:latido 3s ease-in-out infinite;transform-origin:left}@keyframes latido{50%{transform:scale(1.04)}}
 #add,#ask,#ics,#addgoal{position:relative;overflow:hidden}:is(#add,#ask,#ics,#addgoal)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 35%,#ffffff55 50%,#0000 65%);translate:-100% 0;animation:reflejo 5s ease-in-out infinite}@keyframes reflejo{60%,100%{translate:100% 0}}
 @media(hover:hover){#cal button:hover,#moods button:hover,li:hover{translate:0 -2px}}li,#cal button,#moods button{transition:translate .25s,background-color .3s,transform .2s}
+#quote details{margin-top:8px;font-size:.9rem}#quote summary{cursor:pointer;color:var(--on);font-weight:700;list-style:none;padding:6px 0}#quote summary::-webkit-details-marker{display:none}#quote summary::after{content:" ⌄";display:inline-block;transition:rotate .3s}#quote details[open] summary::after{rotate:180deg}#quote details p{margin:4px 0;white-space:normal;animation:up .35s ease both}
+#barra{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--on),#a98bff);z-index:30;pointer-events:none}
+.tab h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,var(--on),#a98bff);animation:raya 1s ease both;transform-origin:left}@keyframes raya{from{transform:scaleX(0)}}
+@media(hover:hover){.tab{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--on) 14%,transparent),transparent)}}
 </style></head><body><main>
 <header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
@@ -743,10 +747,69 @@ const BIOS={
 'Brian Tracy':'Autor y conferenciante canadiense-estadounidense (1944) sobre productividad y ventas. Escribió ¡Tráguese ese sapo!',
 'James Clear':'Escritor estadounidense, autor de Hábitos atómicos.',
 'Stephen Covey':'Escritor y profesor estadounidense (1932 – 2012), autor de Los 7 hábitos de la gente altamente efectiva.'};
-const quien=f[0].replace('Idea de ',''),autor=document.createElement('button'),bio=document.createElement('span');
-autor.className='autor';autor.textContent='— '+f[0]+' ⓘ';autor.setAttribute('aria-expanded','false');bio.id='bio';bio.hidden=true;bio.textContent=BIOS[quien]||'';
-autor.onclick=()=>{bio.hidden=!bio.hidden;autor.setAttribute('aria-expanded',!bio.hidden)};
-$('quote').replaceChildren(f[1],document.createElement('br'),autor,bio);
+const IDEAS=`Empieza antes de sentirte preparado.
+La constancia gana a la intensidad.
+Lo pequeño de hoy suma mucho en un año.
+Un mal día no borra tu progreso.
+Haz primero lo que llevas tiempo aplazando.
+Tu ritmo también es válido.
+Descansar forma parte de avanzar.
+Cada casilla marcada es una promesa cumplida.
+No necesitas hacerlo perfecto para hacerlo.
+La disciplina se entrena poco a poco.
+Compárate solo con quien fuiste ayer.
+Elige una cosa y termínala.
+Las ganas suelen llegar después de empezar.
+Volver a intentarlo también es un logro.
+Cuida hoy a la persona que serás mañana.
+Un paso corto sigue siendo un paso.
+Lo que repites acaba formando parte de ti.
+Pide ayuda cuando la necesites.
+Celebra lo que ya has conseguido.
+Haz sitio a lo que de verdad te importa.
+La paciencia también es esfuerzo.
+Cambiar de plan no es rendirse.
+Hoy puedes empezar de nuevo.
+La claridad aparece al ponerte en marcha.
+Di no a lo que te aleja de tu objetivo.
+Aprender despacio sigue siendo aprender.
+Lo difícil se vuelve familiar con la práctica.
+Tu atención es valiosa: elige dónde la pones.
+Termina el día con algo de lo que alegrarte.
+Trátate como tratarías a un buen amigo.
+Los errores enseñan qué ajustar.
+Prepara hoy lo que te facilitará mañana.
+No hace falta correr para llegar lejos.
+La curiosidad abre puertas.
+Cumple primero contigo.
+El progreso a veces no se ve, pero está.
+Simplifica y te costará menos empezar.
+Dedica diez minutos a lo que dejaste pendiente.
+Un objetivo claro ahorra muchas dudas.
+La calma también te lleva adelante.
+Haz hoy tu parte y suelta el resto.
+Rodéate de quien te anime a crecer.
+Escribir lo que quieres ayuda a verlo.
+Muévete un poco: tu cabeza lo notará.
+Lo que empiezas hoy puede acompañarte años.
+Sé exigente con suavidad.
+La motivación va y viene; el hábito se queda.
+Agradece algo concreto antes de dormir.
+Atrévete a ser principiante.
+Protege un rato solo para ti.
+Revisa el camino y sigue.
+Lo hecho vale más que lo imaginado.
+Tu esfuerzo cuenta aunque nadie lo vea.
+Empieza fácil y sube poco a poco.
+Cerrar una tarea libera la mente.`.split('\n').map(t=>['Fulix',t]);
+const RETOS=['Elige tu primer paso de hoy.','Dale diez minutos y observa cómo te sientes.','Anota esta noche qué has avanzado.','Hazlo a tu manera, pero hazlo posible.','Comparte tu propósito con alguien de confianza.'];
+const TODAS=[...FRASES,...IDEAS],hoy=new Date();
+const n=Math.round((Date.UTC(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())-Date.UTC(hoy.getFullYear(),0,1))/864e5);
+const q=TODAS[n%TODAS.length];
+BIOS.Fulix='Frase original escrita para esta app, de fulixproject.';
+const det=document.createElement('details'),sum=document.createElement('summary'),bio=document.createElement('p');
+sum.textContent='— '+q[0];bio.textContent=BIOS[q[0].replace('Idea de ','')]||'';det.append(sum,bio);
+$('quote').replaceChildren(q[1],det,'Reto de hoy: '+RETOS[n%RETOS.length]);
 const crear=$('ics').onclick;
 $('ics').onclick=()=>{
   if($('avisoinfo').textContent){$('avisoinfo').textContent='';$('ics').textContent='Crear aviso';return}
@@ -759,4 +822,15 @@ if('IntersectionObserver' in window){
 }
 let antes=$('pct').textContent;
 new MutationObserver(()=>{const t=$('pct').textContent;if(t!==antes){antes=t;if(!still())$('pct').animate([{scale:'1.45'},{scale:'1'}],{duration:400,easing:'ease-out'})}}).observe($('pct'),{childList:true,characterData:true,subtree:true});
+</script><script>
+const barra=document.createElement('div');barra.id='barra';document.body.append(barra);
+addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;barra.style.transform='scaleX('+(h>0?scrollY/h:0)+')'},{passive:true});
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('.tab');if(!t||still())return;const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('input[type=checkbox]')||!e.target.checked||still())return;
+  const r=e.target.getBoundingClientRect();
+  for(let i=0;i<8;i++){const p=document.createElement('span'),a=i*Math.PI/4;p.setAttribute('data-user','');
+    p.style.cssText='position:fixed;pointer-events:none;z-index:15;color:var(--on);font-size:12px;left:'+(r.left+r.width/2-6)+'px;top:'+(r.top+r.height/2-8)+'px';p.textContent='✦';document.body.append(p);
+    p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate('+Math.cos(a)*34+'px,'+Math.sin(a)*34+'px) scale(.4)'}],{duration:650,easing:'ease-out'}).onfinish=()=>p.remove()}
+});
 </script></body></html>
