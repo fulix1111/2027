@@ -168,10 +168,13 @@ nav{border-radius:22px}nav button,nav button[aria-pressed=true]{animation:none;b
 @media(min-width:1000px){body{padding-left:232px}nav{position:fixed;top:16px;bottom:16px;left:16px;right:auto;width:200px;margin:0;order:0;flex-direction:column;justify-content:flex-start;padding:16px 10px;gap:6px}
 nav::before{content:"2027";font-size:1.7rem;font-weight:800;letter-spacing:-.04em;padding:4px 14px 18px;color:var(--ink)}
 nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;max-width:none;padding:0 14px;font-size:.95rem!important;min-height:48px}}
+#cuenta{font-weight:700;color:var(--ink)}
+.grupo{border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}.grupo>summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between}.grupo>summary::-webkit-details-marker{display:none}.grupo>summary::after{content:"+";color:var(--on);font-size:1.3rem;line-height:1}.grupo[open]>summary::after{content:"−"}.grupo[open]{padding-bottom:14px}.grupo .sub:first-of-type{margin-top:0}
+#hoybtn{width:100%;margin-top:8px}
 </style></head><body><div id="splash" data-user aria-hidden="true"><b>2027</b><small>FULIXPROJECT</small></div><main>
 <header><button id="wx" aria-label="El tiempo" data-user>🌤️</button><button id="gear" aria-label="Ajustes"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/></svg></button><div><h1 id="greet" data-user>Mi 2027</h1><p class="author">Creado por Felix Blanco Gonzalez</p><p id="streak">Empieza tu racha</p><p id="quote" data-user></p></div><div id="mbox"><p id="mname"></p><div id="mbar"></div></div></header>
 <p id="status" role="status">Cargando tus datos…</p>
-<section id="inicio" class="tab show"><p id="today" data-user></p><div id="anillos" data-user></div><div id="stats" data-user></div><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
+<section id="inicio" class="tab show"><p id="today" data-user></p><p id="cuenta" data-user></p><div id="anillos" data-user></div><div id="stats" data-user></div><h2>Tu año, paso a paso</h2><p>Marca cada día lo que has hecho, pon una carita, escribe tus notas y mira cómo avanzas por día, mes y año. Fulix IA puede aconsejarte.</p>
  <h2><label for="plan" style="padding:0;min-height:0">Mi propósito para 2027</label></h2><textarea id="plan" placeholder="Este año quiero…" maxlength="1500"></textarea>
  <p id="use"></p>
  <div class="row" data-user id="avisos"><label for="rtime" style="flex:0 1 auto">Aviso diario a las</label><input type="time" id="rtime" value="21:00"><button id="ics">Crear aviso</button><p id="avisoinfo"></p></div><p id="coming" data-user></p></section>
@@ -200,7 +203,7 @@ nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;max-
 <label class="opt">Tamaño de letra<select data-p="size"><option value="16">Normal</option><option value="18">Grande</option><option value="20">Muy grande</option></select></label>
 <label class="opt">Resumen semanal emergente<select data-p="summary"><option value="1">Sí</option><option value="">No</option></select></label>
 <label class="opt">Animaciones<select data-p="calm"><option value="">Sí</option><option value="1">No</option></select></label>
-<p class="row"><button id="export">Descargar mis datos</button><button id="wipe">Borrar todos mis datos</button></p><form method="dialog"><button>Cerrar</button></form></dialog>
+<p class="row"><button id="export">Descargar mis datos</button><button id="import">Restaurar copia</button><input id="importfile" type="file" accept=".json,application/json" hidden><button id="guia">Cómo se usa</button><button id="wipe">Borrar todos mis datos</button></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="summaryBox"><h2>Resumen de tu semana</h2><p id="boxText"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <section id="mes" class="tab"><h2>Tu mes</h2><select id="msel" aria-label="Mes"></select><div id="cal"></div><p id="mstats"></p></section>
 <section id="anio" class="tab"><h2>Tu año, día a día</h2><p>Cuanto más intenso el color, más tareas hechas.</p><p id="summary"></p><div id="year"></div><h2 style="margin-top:20px">Cumplimiento por mes (%)</h2><div id="chart"></div></section>
@@ -651,7 +654,7 @@ if(!window.claude){
     const c=db.transaction('f').objectStore('f').openCursor();
     c.onsuccess=()=>{const r=c.result;if(r){urls[r.key]=URL.createObjectURL(r.value);r.continue()}else{store=api;$('photomsg').textContent='Las fotos se guardan solo en este dispositivo.';dayExtras()}};
   };
-  $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
+  $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({prefs,plan,habits,visits,marks,notes,moods,titles,rems,goals},null,2)],{type:'application/json'}));a.download='mi-2027.json';a.click()};
 }
 </script><script>
 const FRASES=[
@@ -848,4 +851,43 @@ function anillos(){
 }
 document.querySelector('[data-t=inicio]').addEventListener('click',()=>setTimeout(anillos,60));
 setTimeout(anillos,1200);
+</script><script>
+const hoyb=document.createElement('button');hoyb.id='hoybtn';
+hoyb.textContent=days.includes(now)?'Ir a hoy':'Ir al 1 de enero';
+$('date').closest('.row').after(hoyb);
+hoyb.onclick=()=>{day=days.includes(now)?now:days[0];render();abrir()};
+const sec=$('hoy'),titulo=(t)=>{const d=document.createElement('details'),m=document.createElement('summary');d.className='grupo';m.textContent=t;d.append(m);return d};
+const h3=id=>$(id).closest('h3'),previo=id=>$(id).previousElementSibling;
+const gObj=titulo('🎯 Objetivos del día'),gNotas=titulo('📝 Notas y fotos'),gMas=titulo('🔔 Nombre y recordatorio');
+const tObj=previo('goal')||$('goal').closest('.row').previousElementSibling,filaObj=$('goal').closest('.row');
+const hNotas=h3('note')||previo('note'),hFotos=previo('photos'),hRec=previo('rem'),hNombre=h3('title'),semana=$('week').closest('.wk'),texto=$('weektext'),lista=$('list'),filaNuevo=$('new').closest('.row'),hMood=previo('moods'),moodsBox=$('moods');
+filaObj.previousElementSibling.remove();
+gObj.append(filaObj,$('goals'));
+gNotas.append(hNotas,$('note'),hFotos,$('photos'),$('file'),$('photomsg'));
+gMas.append(hNombre,hRec,$('rem'));
+sec.append(lista,filaNuevo,hMood,moodsBox,gObj,gNotas,gMas,semana,texto);
+function abrir(){gObj.open=!!goals[day]?.length;gNotas.open=!!(notes[day]||photos[day]?.length);gMas.open=!!(titles[day]||rems[day])}
+['prev','next','date'].forEach(i=>$(i).addEventListener(i==='date'?'change':'click',abrir));
+setTimeout(abrir,600);
+const falta=Math.round((Date.UTC(2027,0,1)-Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);
+$('cuenta').textContent=falta>0?'⏳ '+(falta===1?'Falta 1 día':'Faltan '+falta+' días')+' para 2027. Ve preparando tu propósito y tus hábitos.':'';
+const guia=document.createElement('dialog');guia.setAttribute('data-user','');
+guia.innerHTML='<h2>Así de fácil</h2><p><b>1. Marca.</b> En Día, toca lo que hayas hecho.</p><p><b>2. Cuéntalo.</b> Elige una cara y, si quieres, escribe una nota.</p><p><b>3. Mira tu avance.</b> En Mes y Año, cuanto más color, más hecho.</p><p>Tus datos están solo en este dispositivo: guarda una copia de vez en cuando en Ajustes.</p><form method="dialog"><button>Entendido</button></form>';
+document.body.append(guia);
+$('guia').onclick=()=>{$('settings').close();guia.showModal()};
+const vigila=setInterval(()=>{try{if(localStorage.getItem('m27-guia')){clearInterval(vigila);return}
+  if(ready&&prefs.name&&prefs.birth&&!document.querySelector('dialog[open]')){localStorage.setItem('m27-guia','1');guia.showModal();clearInterval(vigila)}}catch(e){clearInterval(vigila)}},1500);
+$('import').onclick=()=>$('importfile').click();
+$('importfile').onchange=async()=>{
+  const file=$('importfile').files[0];$('importfile').value='';if(!file||!ready)return;
+  try{
+    const d=JSON.parse(await file.text());
+    if(!Array.isArray(d.habits)||!d.habits.every(h=>h&&typeof h.n==='string'&&typeof h.id==='string')||typeof d.marks!=='object')throw 0;
+    habits=d.habits;plan=d.plan||'';Object.assign(prefs,d.prefs);visits=[...new Set([...visits,...(d.visits||[])])];
+    marks=d.marks||{};notes=d.notes||{};moods=d.moods||{};titles=d.titles||{};rems=d.rems||{};goals=d.goals||{};
+    ['config','visitas',...Array.from({length:12},(_,i)=>'m'+pad(i+1))].forEach(save);
+    await queue;$('settings').close();look();render();abrir();alert('Copia restaurada.');
+  }catch(e){alert('Ese archivo no es una copia válida de la app.')}
+};
+navigator.storage?.persist?.().catch(()=>{});
 </script></body></html>
